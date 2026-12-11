@@ -130,8 +130,8 @@
         <div class="px-3.5 py-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 shrink-0">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-800">コース選択</h2>
-            <div id="courseSelector" class="inline-flex items-center rounded-lg bg-slate-200/75 p-0.5 gap-0.5" role="group" aria-label="軌道コース選択">
+            <h2 class="text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap">コース選択</h2>
+            <div id="courseSelector" class="inline-flex items-center rounded-lg bg-slate-200/75 p-0.5 gap-0.5 flex-wrap" role="group" aria-label="軌道コース選択">
               <button
                 type="button"
                 data-course="parabola"
@@ -157,13 +157,13 @@
           </div>
 
           <!-- 表示切り替えトグル（速度ベクトル / 高さ基準線） -->
-          <div class="flex items-center gap-3 text-[11px] text-slate-600">
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+          <div class="flex items-center gap-3 text-[11px] text-slate-600 flex-wrap">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none whitespace-nowrap">
               <input id="toggleVectors" type="checkbox" checked class="rounded border-slate-300 text-rose-500 focus:ring-rose-400" />
               <span class="w-2.5 h-0.5 bg-rose-500 inline-block"></span>
               <span>速度矢印</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none whitespace-nowrap">
               <input id="toggleGuides" type="checkbox" checked class="rounded border-slate-300 text-amber-500 focus:ring-amber-400" />
               <span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span>
               <span>高さ基準線</span>
@@ -202,7 +202,7 @@
 
       <!-- コンパクトなパラメータ操作パネル -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-3.5 py-2.5 shrink-0">
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-x-3 gap-y-2.5 items-start">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-3.5 gap-y-2.5 items-start">
           <!-- 1. 初期高さ -->
           <div class="space-y-1 min-w-0">
             <div class="flex items-center justify-between gap-1 text-xs">
@@ -321,51 +321,51 @@
     <aside class="lg:col-span-5 flex flex-col gap-3 min-h-0">
       <!-- エネルギー分布カード（数値・積み上げバー・個別バー） -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-col justify-between gap-2.5 shrink-0">
-        <div class="flex items-center justify-between gap-2">
-          <div>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="min-w-0">
             <h2 class="text-xs sm:text-sm font-bold text-slate-800">エネルギー分布</h2>
             <p class="text-[11px] text-slate-500">
               E = K + U（摩擦ON時は熱 Q へ変換）
             </p>
           </div>
-          <div id="conservationBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+          <div id="conservationBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap">
             <span>✓</span>
             <span>保存中</span>
           </div>
         </div>
 
         <!-- 数値カードグリッド (K, U, E, Q) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div class="rounded-lg bg-rose-50/80 border border-rose-200/80 px-2.5 py-1.5">
-            <div class="flex items-center justify-between text-[11px] font-semibold text-rose-700">
-              <span>運動 K</span>
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2">
+          <div class="rounded-lg bg-rose-50/80 border border-rose-200/80 px-2.5 py-1.5 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-rose-700 gap-1">
+              <span class="truncate">運動 K</span>
+              <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
             </div>
-            <div id="valK" class="font-mono text-sm sm:text-base font-bold text-rose-950 leading-tight mt-0.5">0.00 J</div>
+            <div id="valK" class="font-mono text-sm sm:text-base font-bold text-rose-950 leading-tight mt-0.5 truncate">0.00 J</div>
           </div>
 
-          <div class="rounded-lg bg-sky-50/80 border border-sky-200/80 px-2.5 py-1.5">
-            <div class="flex items-center justify-between text-[11px] font-semibold text-sky-700">
-              <span>位置 U</span>
-              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+          <div class="rounded-lg bg-sky-50/80 border border-sky-200/80 px-2.5 py-1.5 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-sky-700 gap-1">
+              <span class="truncate">位置 U</span>
+              <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
             </div>
-            <div id="valU" class="font-mono text-sm sm:text-base font-bold text-sky-950 leading-tight mt-0.5">0.00 J</div>
+            <div id="valU" class="font-mono text-sm sm:text-base font-bold text-sky-950 leading-tight mt-0.5 truncate">0.00 J</div>
           </div>
 
-          <div class="rounded-lg bg-indigo-50/80 border border-indigo-200/80 px-2.5 py-1.5">
-            <div class="flex items-center justify-between text-[11px] font-semibold text-indigo-700">
-              <span>力学 E</span>
-              <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+          <div class="rounded-lg bg-indigo-50/80 border border-indigo-200/80 px-2.5 py-1.5 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-indigo-700 gap-1">
+              <span class="truncate">力学 E</span>
+              <span class="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span>
             </div>
-            <div id="valE" class="font-mono text-sm sm:text-base font-bold text-indigo-950 leading-tight mt-0.5">0.00 J</div>
+            <div id="valE" class="font-mono text-sm sm:text-base font-bold text-indigo-950 leading-tight mt-0.5 truncate">0.00 J</div>
           </div>
 
-          <div class="rounded-lg bg-amber-50/80 border border-amber-200/80 px-2.5 py-1.5">
-            <div class="flex items-center justify-between text-[11px] font-semibold text-amber-800">
-              <span>熱損失 Q</span>
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <div class="rounded-lg bg-amber-50/80 border border-amber-200/80 px-2.5 py-1.5 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-amber-800 gap-1">
+              <span class="truncate">熱損失 Q</span>
+              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
             </div>
-            <div id="valLoss" class="font-mono text-sm sm:text-base font-bold text-amber-950 leading-tight mt-0.5">0.00 J</div>
+            <div id="valLoss" class="font-mono text-sm sm:text-base font-bold text-amber-950 leading-tight mt-0.5 truncate">0.00 J</div>
           </div>
         </div>
 
@@ -1108,7 +1108,7 @@
           ctx.fillStyle = '#f59e0b';
           for (let i = 2; i < segments; i += 4) {
             const xVal = -state.xMax + (2 * state.xMax * i) / segments;
-            const hVal = state.trackA * xVal * xVal;
+            const hVal = evalCourseHeightAndDerivs(xVal).h;
             const pt = physToCanvas(xVal, hVal);
             ctx.beginPath();
             ctx.arc(pt.px, pt.py, 2, 0, Math.PI * 2);
