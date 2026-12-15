@@ -10,10 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <style>
+    /* ベースタイポグラフィと横はみ出し防止 */
     html,
     body {
       font-family: 'Noto Sans JP', 'Inter', sans-serif;
@@ -21,7 +22,13 @@
       overflow-x: clip;
     }
 
-    /* カスタムレンジスライダーのスタイリング */
+    /* 等幅数字の桁揃え */
+    .num-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* カスタムレンジスライダー */
     input[type='range'].sim-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -32,7 +39,7 @@
     input[type='range'].sim-slider::-webkit-slider-runnable-track {
       height: 6px;
       border-radius: 9999px;
-      background: #e2e8f0;
+      background: #cbd5e1;
     }
 
     input[type='range'].sim-slider::-webkit-slider-thumb {
@@ -43,20 +50,25 @@
       border-radius: 9999px;
       background: #2563eb;
       border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
       margin-top: -5px;
-      transition: transform 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, background-color 0.12s ease;
     }
 
     input[type='range'].sim-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
+      transform: scale(1.1);
       background: #1d4ed8;
+    }
+
+    input[type='range'].sim-slider:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
     }
 
     input[type='range'].sim-slider::-moz-range-track {
       height: 6px;
       border-radius: 9999px;
-      background: #e2e8f0;
+      background: #cbd5e1;
     }
 
     input[type='range'].sim-slider::-moz-range-thumb {
@@ -65,8 +77,8 @@
       border-radius: 9999px;
       background: #2563eb;
       border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
-      transition: transform 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      transition: transform 0.12s ease, background-color 0.12s ease;
     }
 
     canvas.sim-canvas {
@@ -77,45 +89,47 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-dvh md:h-dvh md:overflow-hidden flex flex-col">
-  <!-- コンパクトヘッダー -->
+<body class="bg-slate-100 text-slate-800 antialiased min-h-dvh md:h-dvh md:overflow-hidden flex flex-col">
+  <!-- トップヘッダー -->
   <header class="bg-white border-b border-slate-200 shrink-0 z-20">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white font-bold text-xs shadow-sm shrink-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-sm shadow-xs shrink-0">
           E
         </span>
-        <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
           力学的エネルギー保存則シミュレーション
         </h1>
-        <span class="hidden xl:inline text-xs text-slate-500 truncate">
-          — K = 1/2mv² と U = mgh の相互変換・保存をリアルタイム観察
+        <span class="hidden xl:inline text-sm text-slate-500 truncate">
+          — K = ½mv² と U = mgh の変換と保存
         </span>
       </div>
 
-      <!-- アクションボタン群 -->
+      <!-- 再生コントロール群 -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           id="speedToggleBtn"
           type="button"
           aria-pressed="false"
-          title="再生速度を0.5倍速と1.0倍速で切り替え"
-          class="px-2 py-1 rounded-lg font-mono font-semibold text-xs bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-300 transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          title="再生速度を 0.5x と 1.0x で切り替え"
+          class="num-mono px-2.5 py-1 rounded-lg font-semibold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 border border-slate-300 transition cursor-pointer whitespace-nowrap"
         >
           <span id="speedBadgeText">1.0x</span>
         </button>
+
         <button
           id="playPauseBtn"
           type="button"
-          class="px-2.5 py-1 rounded-lg font-semibold text-xs bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          class="px-3 py-1 rounded-lg font-semibold text-xs sm:text-sm bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-xs transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
         >
           <span id="playPauseIcon">⏸</span>
           <span id="playPauseText">一時停止</span>
         </button>
+
         <button
           id="resetBtn"
           type="button"
-          class="px-2.5 py-1 rounded-lg font-semibold text-xs bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-300 transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          class="px-3 py-1 rounded-lg font-semibold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 border border-slate-300 transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
         >
           <span>↺</span>
           <span>リセット</span>
@@ -124,43 +138,48 @@
     </div>
   </header>
 
-  <!-- 1画面完結メインレイアウト（左=コースシミュレーション+エネルギー時間推移 / 右=エネルギー分布+縦積みコントロールバッジ） -->
+  <!-- メインダッシュボード（12カラム：左7 / 右5） -->
   <main class="flex-1 min-h-0 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-2 grid grid-cols-1 md:grid-cols-12 gap-2.5">
-    <!-- 左カラム（7/12）: 上部にコースシミュレーション、下部にエネルギー時間推移 -->
+    <!-- 左カラム（7/12）：上部2/3 シミュレーション、下部1/3 エネルギー時間推移 -->
     <section class="md:col-span-7 flex flex-col gap-2 min-h-0">
-      <!-- 軌道・ボールシミュレーションカード -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col flex-1 min-h-[180px] sm:min-h-[200px]">
-        <div class="px-3 py-1.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-1.5 bg-slate-50/70 shrink-0">
+      <!-- 上部（flex-[2]）：コース・ボールシミュレーション -->
+      <div class="bg-white rounded-xl border border-slate-300/90 shadow-xs overflow-hidden flex flex-col flex-[2] min-h-[200px] sm:min-h-[220px]">
+        <div class="px-3 py-1.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
           <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-            <h2 class="text-xs font-bold text-slate-800 whitespace-nowrap">コース</h2>
-            <div id="courseSelector" class="inline-flex items-center rounded-lg bg-slate-200/75 p-0.5 gap-0.5 flex-wrap" role="group" aria-label="軌道コース選択">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <h2 class="text-sm font-bold text-slate-800 whitespace-nowrap">コース</h2>
+            <div
+              id="courseSelector"
+              class="inline-flex items-center rounded-lg bg-slate-200/90 p-0.5 gap-0.5 flex-wrap"
+              role="group"
+              aria-label="コース選択"
+            >
               <button
                 type="button"
                 data-course="parabola"
-                class="course-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white text-blue-700 shadow-xs transition cursor-pointer whitespace-nowrap"
+                class="course-btn px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-2xs transition cursor-pointer whitespace-nowrap"
               >
                 放物線ボウル
               </button>
               <button
                 type="button"
                 data-course="ramp"
-                class="course-btn px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap"
+                class="course-btn px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer whitespace-nowrap"
               >
                 坂道＋平坦路
               </button>
               <button
                 type="button"
                 data-course="wave"
-                class="course-btn px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap"
+                class="course-btn px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer whitespace-nowrap"
               >
                 W字（中央の山）
               </button>
             </div>
           </div>
 
-          <!-- 表示切り替えトグル（速度ベクトル / 高さ基準線） -->
-          <div class="flex items-center gap-2.5 text-[11px] text-slate-600 shrink-0">
+          <!-- 表示トグル -->
+          <div class="flex items-center gap-3 text-xs sm:text-sm font-medium text-slate-700 shrink-0">
             <label class="inline-flex items-center gap-1 cursor-pointer select-none whitespace-nowrap">
               <input id="toggleVectors" type="checkbox" checked class="rounded border-slate-300 text-rose-500 focus:ring-rose-400" />
               <span class="w-2.5 h-0.5 bg-rose-500 inline-block"></span>
@@ -174,179 +193,190 @@
           </div>
         </div>
 
-        <!-- レスポンシブCanvasコンテナ -->
+        <!-- シミュレーションCanvas領域 -->
         <div id="canvasContainer" class="relative flex-1 min-h-[140px] w-full bg-gradient-to-b from-sky-50/90 via-white to-slate-100/80">
           <canvas id="simCanvas" class="sim-canvas"></canvas>
 
-          <!-- キャンバス左上のリアルタイム状態バッジ -->
-          <div class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm border border-slate-200/90 rounded-lg px-2 py-1 shadow-sm text-[11px] space-y-0.5 pointer-events-none">
-            <div class="flex items-center justify-between gap-2.5">
-              <span class="text-slate-500">高さ h:</span>
-              <span id="hudHeight" class="font-mono font-semibold text-slate-800">0.00 m</span>
+          <!-- 左上HUD -->
+          <div class="num-mono absolute top-2 left-2 bg-white/95 backdrop-blur-xs border border-slate-300 rounded-lg px-2.5 py-1 shadow-2xs text-xs sm:text-sm space-y-0.5 pointer-events-none">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-slate-600 font-sans font-medium">高さ h:</span>
+              <span id="hudHeight" class="font-bold text-slate-900">0.00 m</span>
             </div>
-            <div class="flex items-center justify-between gap-2.5">
-              <span class="text-slate-500">速さ v:</span>
-              <span id="hudSpeed" class="font-mono font-semibold text-slate-800">0.00 m/s</span>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-slate-600 font-sans font-medium">速さ v:</span>
+              <span id="hudSpeed" class="font-bold text-slate-900">0.00 m/s</span>
             </div>
           </div>
 
-          <!-- ドラッグ案内 -->
-          <div class="hidden sm:block absolute top-2 right-2 bg-white/80 backdrop-blur-sm border border-slate-200/80 rounded-lg px-2 py-0.5 text-[10px] text-slate-500 pointer-events-none">
-            ボールをドラッグして高さ変更可
+          <!-- ドラッグ操作案内 -->
+          <div class="hidden sm:block absolute top-2 right-2 bg-white/90 backdrop-blur-xs border border-slate-300/80 rounded-lg px-2.5 py-0.5 text-xs font-medium text-slate-600 pointer-events-none">
+            ボールをドラッグして初期高さを変更
           </div>
 
-          <!-- エラー / 通知バナー（alertの代替） -->
+          <!-- 通知バナー -->
           <div
             id="statusBanner"
-            class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs px-3 py-1 rounded-full shadow-md pointer-events-none whitespace-nowrap"
+            class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs sm:text-sm px-3 py-1 rounded-full shadow-md pointer-events-none whitespace-nowrap"
           ></div>
         </div>
       </div>
 
-      <!-- エネルギー時間推移グラフカード（コースシミュレーションの下に配置） -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col flex-1 min-h-[125px] sm:min-h-[145px]">
+      <!-- 下部（flex-[1]）：エネルギー時間推移グラフ -->
+      <div class="bg-white rounded-xl border border-slate-300/90 shadow-xs px-3 py-2 flex flex-col flex-[1] min-h-[120px] sm:min-h-[135px]">
         <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
-          <h2 class="text-xs sm:text-sm font-bold text-slate-800">エネルギー時間推移</h2>
-          <div class="flex items-center gap-2 text-[10px] font-medium text-slate-600 shrink-0">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800">エネルギー時間推移</h2>
+          <div class="num-mono flex items-center gap-3 text-xs sm:text-sm font-semibold text-slate-700 shrink-0">
             <span class="inline-flex items-center gap-1">
-              <span class="w-2 h-0.5 bg-rose-500 inline-block"></span>K
+              <span class="w-2.5 h-0.5 bg-rose-500 inline-block"></span>K:運動
             </span>
             <span class="inline-flex items-center gap-1">
-              <span class="w-2 h-0.5 bg-sky-500 inline-block"></span>U
+              <span class="w-2.5 h-0.5 bg-sky-500 inline-block"></span>U:位置
             </span>
             <span class="inline-flex items-center gap-1">
-              <span class="w-2 h-0.5 bg-indigo-600 inline-block"></span>E
+              <span class="w-2.5 h-0.5 bg-indigo-600 inline-block"></span>E:力学
             </span>
             <span class="inline-flex items-center gap-1">
-              <span class="w-2 h-0.5 bg-amber-500 inline-block"></span>Q
+              <span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span>Q:熱損失
             </span>
           </div>
         </div>
 
-        <div id="graphContainer" class="relative flex-1 min-h-[90px] w-full bg-slate-50/70 rounded-lg border border-slate-100 overflow-hidden">
+        <div id="graphContainer" class="relative flex-1 min-h-[80px] w-full bg-slate-50/80 rounded-lg border border-slate-200 overflow-hidden">
           <canvas id="historyCanvas" class="sim-canvas"></canvas>
         </div>
       </div>
     </section>
 
-    <!-- 右カラム（5/12）: 上部にエネルギー分布、右下に縦積みコントロールバッジ -->
+    <!-- 右カラム（5/12）：上半分 エネルギー分布、下半分 4つのコントロールバッジ -->
     <aside class="md:col-span-5 flex flex-col gap-2 min-h-0">
-      <!-- エネルギー分布カード -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2 shrink-0">
-        <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">エネルギー分布</h2>
-            <p class="text-[10px] sm:text-[11px] text-slate-500 truncate">
+      <!-- 右上半分（flex-1）：エネルギー分布パネル -->
+      <div class="bg-white rounded-xl border border-slate-300/90 shadow-xs p-2.5 flex flex-col justify-between gap-1.5 flex-1 min-h-0">
+        <!-- 見出しと保存状態バッジ -->
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0 leading-tight">
+            <h2 class="text-sm sm:text-base font-bold text-slate-800 truncate">エネルギー分布</h2>
+            <p class="text-xs text-slate-500 truncate">
               E = K + U（摩擦ON時は熱 Q へ変換）
             </p>
           </div>
-          <div id="conservationBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap">
+          <div
+            id="conservationBadge"
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap"
+          >
             <span>✓</span>
             <span>保存中</span>
           </div>
         </div>
 
-        <!-- 数値カードグリッド (K, U, E, Q) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <div class="rounded-lg bg-rose-50/80 border border-rose-200/80 px-2 py-1 min-w-0">
-            <div class="flex items-center justify-between text-[10px] font-semibold text-rose-700">
+        <!-- K・U・E・Q 数値カード -->
+        <div class="num-mono grid grid-cols-2 sm:grid-cols-4 gap-1.5 shrink-0">
+          <div class="rounded-lg bg-rose-50/90 border border-rose-200 px-2 py-1 min-w-0">
+            <div class="flex items-center justify-between text-xs font-semibold text-rose-700 leading-tight">
               <span>運動 K</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
             </div>
-            <div id="valK" class="font-mono text-xs sm:text-sm font-bold text-rose-950 leading-tight mt-0.5 truncate">0.00 J</div>
+            <div id="valK" class="text-sm sm:text-base font-bold text-rose-950 leading-tight mt-0.5 truncate">0.00 J</div>
           </div>
 
-          <div class="rounded-lg bg-sky-50/80 border border-sky-200/80 px-2 py-1 min-w-0">
-            <div class="flex items-center justify-between text-[10px] font-semibold text-sky-700">
+          <div class="rounded-lg bg-sky-50/90 border border-sky-200 px-2 py-1 min-w-0">
+            <div class="flex items-center justify-between text-xs font-semibold text-sky-700 leading-tight">
               <span>位置 U</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
             </div>
-            <div id="valU" class="font-mono text-xs sm:text-sm font-bold text-sky-950 leading-tight mt-0.5 truncate">0.00 J</div>
+            <div id="valU" class="text-sm sm:text-base font-bold text-sky-950 leading-tight mt-0.5 truncate">0.00 J</div>
           </div>
 
-          <div class="rounded-lg bg-indigo-50/80 border border-indigo-200/80 px-2 py-1 min-w-0">
-            <div class="flex items-center justify-between text-[10px] font-semibold text-indigo-700">
+          <div class="rounded-lg bg-indigo-50/90 border border-indigo-200 px-2 py-1 min-w-0">
+            <div class="flex items-center justify-between text-xs font-semibold text-indigo-700 leading-tight">
               <span>力学 E</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
             </div>
-            <div id="valE" class="font-mono text-xs sm:text-sm font-bold text-indigo-950 leading-tight mt-0.5 truncate">0.00 J</div>
+            <div id="valE" class="text-sm sm:text-base font-bold text-indigo-950 leading-tight mt-0.5 truncate">0.00 J</div>
           </div>
 
-          <div class="rounded-lg bg-amber-50/80 border border-amber-200/80 px-2 py-1 min-w-0">
-            <div class="flex items-center justify-between text-[10px] font-semibold text-amber-800">
+          <div class="rounded-lg bg-amber-50/90 border border-amber-200 px-2 py-1 min-w-0">
+            <div class="flex items-center justify-between text-xs font-semibold text-amber-800 leading-tight">
               <span>熱損失 Q</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             </div>
-            <div id="valLoss" class="font-mono text-xs sm:text-sm font-bold text-amber-950 leading-tight mt-0.5 truncate">0.00 J</div>
+            <div id="valLoss" class="text-sm sm:text-base font-bold text-amber-950 leading-tight mt-0.5 truncate">0.00 J</div>
           </div>
         </div>
 
-        <!-- 積み上げバー (K + U + Q) -->
-        <div>
-          <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-slate-600 mb-1">
+        <!-- 積み上げ内訳バー（K + U + Q：余分な上下空間を抑えた構成） -->
+        <div class="num-mono flex flex-col justify-center gap-1 shrink-0">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-700 leading-none">
             <span>積み上げ内訳 (K + U + Q)</span>
-            <span id="valE0Label" class="font-mono text-slate-700">E₀ = 0.00 J</span>
+            <span id="valE0Label" class="text-xs font-bold text-slate-800 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-full">
+              E₀ = 0.00 J
+            </span>
           </div>
-          <div class="w-full h-4 sm:h-5 bg-slate-100 rounded-lg overflow-hidden border border-slate-200 flex p-0.5 gap-0.5">
+          <div class="w-full h-7 sm:h-8 bg-slate-200/80 rounded-lg overflow-hidden border border-slate-300 flex p-0.5 gap-0.5">
             <div
               id="stackedK"
-              class="h-full bg-rose-500 rounded-l transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap"
+              class="h-full bg-rose-500 rounded-md transition-[width] duration-75 flex items-center justify-center text-xs sm:text-sm font-bold text-white overflow-hidden whitespace-nowrap"
               style="width: 0%;"
             ></div>
             <div
               id="stackedU"
-              class="h-full bg-sky-500 transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap"
+              class="h-full bg-sky-500 rounded-md transition-[width] duration-75 flex items-center justify-center text-xs sm:text-sm font-bold text-white overflow-hidden whitespace-nowrap"
               style="width: 100%;"
             ></div>
             <div
               id="stackedLoss"
-              class="h-full bg-amber-400 rounded-r transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-amber-950 overflow-hidden whitespace-nowrap"
+              class="h-full bg-amber-400 rounded-md transition-[width] duration-75 flex items-center justify-center text-xs sm:text-sm font-bold text-amber-950 overflow-hidden whitespace-nowrap"
               style="width: 0%;"
             ></div>
           </div>
         </div>
 
-        <!-- 個別バーグラフ (K, U, E) -->
-        <div class="grid grid-cols-3 gap-2">
+        <!-- 個別割合バー（K, U, E） -->
+        <div class="num-mono grid grid-cols-3 gap-2 shrink-0">
           <div class="space-y-0.5">
-            <div class="flex justify-between text-[10px] sm:text-[11px] font-medium">
-              <span class="text-rose-700 font-semibold">運動 K</span>
-              <span id="pctK" class="font-mono text-slate-600">0%</span>
+            <div class="flex justify-between text-xs sm:text-sm font-semibold leading-none">
+              <span class="text-rose-700">運動 K</span>
+              <span id="pctK" class="text-slate-700">0%</span>
             </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
               <div id="barK" class="h-full bg-rose-500 rounded-full transition-[width] duration-75" style="width: 0%;"></div>
             </div>
           </div>
 
           <div class="space-y-0.5">
-            <div class="flex justify-between text-[10px] sm:text-[11px] font-medium">
-              <span class="text-sky-700 font-semibold">位置 U</span>
-              <span id="pctU" class="font-mono text-slate-600">100%</span>
+            <div class="flex justify-between text-xs sm:text-sm font-semibold leading-none">
+              <span class="text-sky-700">位置 U</span>
+              <span id="pctU" class="text-slate-700">100%</span>
             </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
               <div id="barU" class="h-full bg-sky-500 rounded-full transition-[width] duration-75" style="width: 100%;"></div>
             </div>
           </div>
 
           <div class="space-y-0.5">
-            <div class="flex justify-between text-[10px] sm:text-[11px] font-medium">
-              <span class="text-indigo-700 font-semibold">力学 E</span>
-              <span id="pctE" class="font-mono text-slate-600">100%</span>
+            <div class="flex justify-between text-xs sm:text-sm font-semibold leading-none">
+              <span class="text-indigo-700">力学 E</span>
+              <span id="pctE" class="text-slate-700">100%</span>
             </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
               <div id="barE" class="h-full bg-indigo-600 rounded-full transition-[width] duration-75" style="width: 100%;"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 右下：縦積みコントロールバッジパネル -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-2.5 flex flex-col justify-between gap-1.5 flex-1 min-h-0 overflow-y-auto">
+      <!-- 右下半分（flex-1）：縦積み4つのコントロールバッジ -->
+      <div class="num-mono bg-white rounded-xl border border-slate-300/90 shadow-xs p-2 flex flex-col justify-between gap-1.5 flex-1 min-h-0 overflow-y-auto">
         <!-- 1. 初期高さバッジ -->
-        <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 px-2.5 py-1.5 space-y-1 shrink-0">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <label for="initHeightSlider" class="font-semibold text-slate-700 whitespace-nowrap">初期高さ</label>
-            <span id="initHeightDisplay" class="font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap">
+        <div class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 space-y-0.5 shrink-0">
+          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <label for="initHeightSlider" class="font-sans font-semibold text-slate-800 whitespace-nowrap">
+              初期高さ
+            </label>
+            <span
+              id="initHeightDisplay"
+              class="font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full text-xs sm:text-sm whitespace-nowrap"
+            >
               2.50 m
             </span>
           </div>
@@ -359,17 +389,18 @@
             value="2.50"
             class="sim-slider w-full block"
           />
-          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-            <span>0.4m</span>
-            <span>3.6m</span>
-          </div>
         </div>
 
         <!-- 2. 質量 m バッジ -->
-        <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 px-2.5 py-1.5 space-y-1 shrink-0">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <label for="massSlider" class="font-semibold text-slate-700 whitespace-nowrap">質量 (m)</label>
-            <span id="massDisplay" class="font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap">
+        <div class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 space-y-0.5 shrink-0">
+          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <label for="massSlider" class="font-sans font-semibold text-slate-800 whitespace-nowrap">
+              質量 (m)
+            </label>
+            <span
+              id="massDisplay"
+              class="font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full text-xs sm:text-sm whitespace-nowrap"
+            >
               2.0 kg
             </span>
           </div>
@@ -382,17 +413,48 @@
             value="2.0"
             class="sim-slider w-full block"
           />
-          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-            <span>0.5kg</span>
-            <span>10.0kg</span>
-          </div>
         </div>
 
-        <!-- 3. 重力加速度 g + プリセットバッジ -->
-        <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 px-2.5 py-1.5 space-y-1 shrink-0">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <label for="gravitySlider" class="font-semibold text-slate-700 whitespace-nowrap">重力 (g)</label>
-            <span id="gravityDisplay" class="font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap">
+        <!-- 3. 重力加速度 g ＋ 惑星プリセットバッジ -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 space-y-0.5 shrink-0">
+          <div class="flex items-center justify-between gap-1.5 text-xs sm:text-sm">
+            <label for="gravitySlider" class="font-sans font-semibold text-slate-800 whitespace-nowrap">
+              重力 (g)
+            </label>
+            <div class="font-sans flex items-center gap-1">
+              <button
+                type="button"
+                data-g="1.6"
+                class="g-preset text-xs px-2 py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 font-medium transition cursor-pointer"
+              >
+                月
+              </button>
+              <button
+                type="button"
+                data-g="9.8"
+                class="g-preset text-xs px-2 py-0.5 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300 font-semibold transition cursor-pointer"
+              >
+                地球
+              </button>
+              <button
+                type="button"
+                data-g="3.7"
+                class="g-preset text-xs px-2 py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 font-medium transition cursor-pointer"
+              >
+                火星
+              </button>
+              <button
+                type="button"
+                data-g="24.8"
+                class="g-preset text-xs px-2 py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 font-medium transition cursor-pointer"
+              >
+                木星
+              </button>
+            </div>
+            <span
+              id="gravityDisplay"
+              class="font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full text-xs sm:text-sm whitespace-nowrap"
+            >
               9.8 m/s²
             </span>
           </div>
@@ -405,44 +467,41 @@
             value="9.8"
             class="sim-slider w-full block"
           />
-          <div class="flex items-center justify-between gap-1 pt-0.5">
-            <button type="button" data-g="1.6" class="g-preset flex-1 text-[10px] py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">
-              月
-            </button>
-            <button type="button" data-g="9.8" class="g-preset flex-1 text-[10px] py-0.5 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-200 font-semibold transition cursor-pointer">
-              地球
-            </button>
-            <button type="button" data-g="3.7" class="g-preset flex-1 text-[10px] py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">
-              火星
-            </button>
-            <button type="button" data-g="24.8" class="g-preset flex-1 text-[10px] py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">
-              木星
-            </button>
-          </div>
         </div>
 
-        <!-- 4. 摩擦・減衰バッジ -->
-        <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 px-2.5 py-1.5 space-y-1 shrink-0">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-semibold text-slate-700 whitespace-nowrap">摩擦・減衰</span>
-            <div class="flex items-center gap-1 shrink-0">
+        <!-- 4. 摩擦・減衰バッジ（ON/OFFトグルスイッチ＋係数スライダー） -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 space-y-0.5 shrink-0">
+          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <span class="font-sans font-semibold text-slate-800 whitespace-nowrap">摩擦・減衰</span>
+            <div class="flex items-center gap-2 shrink-0">
               <button
-                id="frictionModeBtn"
+                id="frictionSwitchBtn"
                 type="button"
                 role="switch"
                 aria-checked="false"
-                aria-label="摩擦・減衰のON/OFF切り替え"
-                class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer whitespace-nowrap shrink-0 bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200"
+                aria-label="摩擦・減衰のON/OFF"
+                class="relative inline-flex h-5 w-10 items-center rounded-full bg-slate-300 transition-colors cursor-pointer shrink-0"
+              >
+                <span
+                  id="frictionSwitchThumb"
+                  class="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-xs transition-transform"
+                ></span>
+              </button>
+              <span
+                id="frictionStatusLabel"
+                class="font-sans text-xs font-bold text-slate-600 min-w-[2.2rem]"
               >
                 OFF
-              </button>
-              <span id="frictionDisplay" class="font-mono text-[11px] font-bold text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0 min-w-[2.6rem] text-center">
+              </span>
+              <span
+                id="frictionDisplay"
+                class="font-bold text-slate-500 bg-white border border-slate-300 px-2 py-0.5 rounded-full text-xs sm:text-sm min-w-[3.1rem] text-center"
+              >
                 0.00
               </span>
             </div>
           </div>
-          <input id="frictionToggle" type="checkbox" class="sr-only" tabindex="-1" aria-hidden="true" />
-          <div id="frictionControlBox" class="opacity-45 pointer-events-none transition-opacity pt-0.5">
+          <div id="frictionSliderWrap" class="opacity-45 pointer-events-none transition-opacity">
             <input
               id="frictionSlider"
               type="range"
@@ -453,10 +512,6 @@
               disabled
               class="sim-slider w-full block"
             />
-            <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-              <span>弱 (0.01)</span>
-              <span>強 (0.35)</span>
-            </div>
           </div>
         </div>
       </div>
@@ -467,6 +522,7 @@
     (function () {
       'use strict';
 
+      // アプリケーション全体の状態管理
       const state = {
         mass: 2.0,
         gravity: 9.8,
@@ -484,57 +540,52 @@
         arcLut: null,
         maxArcS: 4.2,
 
+        // 弧長座標 s (m) と弧長速度 v (m/s)
         s: 0,
         v: 0,
         simTime: 0,
-        initialEnergy: 0,
+        initialEnergy: 1,
 
+        // 時間推移履歴
         history: [],
         historyWindowSec: 8.0,
 
+        // 再生・操作状態
         isPlaying: true,
         timeScale: 1.0,
         isDragging: false,
         lastTimestamp: null,
 
+        // キャンバス寸法・DPR
         width: 800,
         height: 400,
         dpr: 1,
-
-        graphWidth: 480,
+        graphWidth: 600,
         graphHeight: 160,
         graphDpr: 1
       };
 
+      // DOM参照キャッシュ
       const dom = {
         canvas: document.getElementById('simCanvas'),
         container: document.getElementById('canvasContainer'),
         historyCanvas: document.getElementById('historyCanvas'),
         graphContainer: document.getElementById('graphContainer'),
 
+        speedToggleBtn: document.getElementById('speedToggleBtn'),
+        speedBadgeText: document.getElementById('speedBadgeText'),
         playPauseBtn: document.getElementById('playPauseBtn'),
         playPauseIcon: document.getElementById('playPauseIcon'),
         playPauseText: document.getElementById('playPauseText'),
-        speedToggleBtn: document.getElementById('speedToggleBtn'),
-        speedBadgeText: document.getElementById('speedBadgeText'),
         resetBtn: document.getElementById('resetBtn'),
 
+        courseBtns: document.querySelectorAll('.course-btn'),
         toggleVectors: document.getElementById('toggleVectors'),
         toggleGuides: document.getElementById('toggleGuides'),
 
-        initHeightSlider: document.getElementById('initHeightSlider'),
-        initHeightDisplay: document.getElementById('initHeightDisplay'),
-        massSlider: document.getElementById('massSlider'),
-        massDisplay: document.getElementById('massDisplay'),
-        gravitySlider: document.getElementById('gravitySlider'),
-        gravityDisplay: document.getElementById('gravityDisplay'),
-        gPresets: document.querySelectorAll('.g-preset'),
-
-        frictionModeBtn: document.getElementById('frictionModeBtn'),
-        frictionToggle: document.getElementById('frictionToggle'),
-        frictionControlBox: document.getElementById('frictionControlBox'),
-        frictionSlider: document.getElementById('frictionSlider'),
-        frictionDisplay: document.getElementById('frictionDisplay'),
+        hudHeight: document.getElementById('hudHeight'),
+        hudSpeed: document.getElementById('hudSpeed'),
+        statusBanner: document.getElementById('statusBanner'),
 
         conservationBadge: document.getElementById('conservationBadge'),
         valK: document.getElementById('valK'),
@@ -554,19 +605,30 @@
         pctU: document.getElementById('pctU'),
         pctE: document.getElementById('pctE'),
 
-        hudHeight: document.getElementById('hudHeight'),
-        hudSpeed: document.getElementById('hudSpeed'),
-        statusBanner: document.getElementById('statusBanner'),
-        courseBtns: document.querySelectorAll('.course-btn')
+        initHeightSlider: document.getElementById('initHeightSlider'),
+        initHeightDisplay: document.getElementById('initHeightDisplay'),
+        massSlider: document.getElementById('massSlider'),
+        massDisplay: document.getElementById('massDisplay'),
+        gravitySlider: document.getElementById('gravitySlider'),
+        gravityDisplay: document.getElementById('gravityDisplay'),
+        gPresets: document.querySelectorAll('.g-preset'),
+
+        frictionSwitchBtn: document.getElementById('frictionSwitchBtn'),
+        frictionSwitchThumb: document.getElementById('frictionSwitchThumb'),
+        frictionStatusLabel: document.getElementById('frictionStatusLabel'),
+        frictionSliderWrap: document.getElementById('frictionSliderWrap'),
+        frictionSlider: document.getElementById('frictionSlider'),
+        frictionDisplay: document.getElementById('frictionDisplay')
       };
 
       const ctx = dom.canvas ? dom.canvas.getContext('2d') : null;
       const gCtx = dom.historyCanvas ? dom.historyCanvas.getContext('2d') : null;
 
+      // 一時通知バナー表示（alertの代替）
       let bannerTimer = null;
-      function showBanner(message, durationMs = 2200) {
+      function showBanner(msg, durationMs = 2000) {
         if (!dom.statusBanner) return;
-        dom.statusBanner.textContent = message;
+        dom.statusBanner.textContent = msg;
         dom.statusBanner.classList.remove('hidden');
         if (bannerTimer) clearTimeout(bannerTimer);
         bannerTimer = setTimeout(() => {
@@ -574,6 +636,7 @@
         }, durationMs);
       }
 
+      // コースの高さ h(x)、1階微分 dh/dx、2階微分 d²h/dx² を評価する
       function evalCourseHeightAndDerivs(x) {
         const clampedX = Math.max(-state.xMax, Math.min(state.xMax, x));
 
@@ -600,13 +663,10 @@
           const u = absX - flatHalf;
           if (u < blendWidth) {
             const t = u / blendWidth;
-            const hExact = (rampSlope * blendWidth * (t * t * t)) / 3;
-            const slopeMag = rampSlope * t * t;
-            const secondMag = (2 * rampSlope * t) / blendWidth;
             return {
-              h: hExact,
-              slope: signX * slopeMag,
-              secondDeriv: secondMag
+              h: (rampSlope * blendWidth * (t * t * t)) / 3,
+              slope: signX * rampSlope * t * t,
+              secondDeriv: (2 * rampSlope * t) / blendWidth
             };
           }
 
@@ -619,50 +679,46 @@
           };
         }
 
+        // W字（中央の山）：左右の谷底を高さ0m基準に正規化
         const bowlCoeff = 0.28;
         const hillPeak = 1.85;
         const hillSigma = 0.92;
         const valleyProbeX = 1.55;
 
-        const rawHeight = (xCoord) => {
+        const rawH = (xCoord) => {
           const r = xCoord / hillSigma;
           return bowlCoeff * xCoord * xCoord + hillPeak * Math.exp(-r * r);
         };
 
         const rawDeriv = (xCoord) => {
           const r = xCoord / hillSigma;
-          const expTerm = Math.exp(-r * r);
-          return (
-            2 * bowlCoeff * xCoord -
-            (2 * hillPeak * xCoord * expTerm) / (hillSigma * hillSigma)
-          );
+          const e = Math.exp(-r * r);
+          return 2 * bowlCoeff * xCoord - (2 * hillPeak * xCoord * e) / (hillSigma * hillSigma);
         };
 
-        const rawSecondDeriv = (xCoord) => {
+        const rawSecond = (xCoord) => {
           const r = xCoord / hillSigma;
-          const expTerm = Math.exp(-r * r);
-          return (
-            2 * bowlCoeff +
-            ((2 * hillPeak * expTerm) / (hillSigma * hillSigma)) * (2 * r * r - 1)
-          );
+          const e = Math.exp(-r * r);
+          return 2 * bowlCoeff + ((2 * hillPeak * e) / (hillSigma * hillSigma)) * (2 * r * r - 1);
         };
 
-        const valleyOffset = rawHeight(valleyProbeX);
-
+        const valleyOffset = rawH(valleyProbeX);
         return {
-          h: rawHeight(clampedX) - valleyOffset,
+          h: rawH(clampedX) - valleyOffset,
           slope: rawDeriv(clampedX),
-          secondDeriv: rawSecondDeriv(clampedX)
+          secondDeriv: rawSecond(clampedX)
         };
       }
 
+      // コース全体の最大高さを取得する
       function getCourseMaxHeight() {
         const left = evalCourseHeightAndDerivs(-state.xMax).h;
         const right = evalCourseHeightAndDerivs(state.xMax).h;
-        const centerHill = evalCourseHeightAndDerivs(0).h;
-        return Math.max(1.0, left, right, centerHill);
+        const center = evalCourseHeightAndDerivs(0).h;
+        return Math.max(1.0, left, right, center);
       }
 
+      // 弧長 s <-> x 変換ルックアップテーブルを構築する
       function rebuildArcLengthTable() {
         const samples = 600;
         const sArr = new Float64Array(samples + 1);
@@ -680,10 +736,12 @@
         for (let i = 1; i <= samples; i++) {
           const curX = -state.xMax + (2 * state.xMax * i) / samples;
           const g = evalCourseHeightAndDerivs(curX);
-          const ds0 = Math.hypot(curX - prevX, g.h - hArr[i - 1]);
-          const ds1 = Math.sqrt(1 + prevSlope * prevSlope) * (curX - prevX);
-          const ds2 = Math.sqrt(1 + g.slope * g.slope) * (curX - prevX);
-          accumS += 0.5 * (ds0 + 0.5 * (ds1 + ds2));
+          const dsChord = Math.hypot(curX - prevX, g.h - hArr[i - 1]);
+          const dsTrap =
+            0.5 *
+            (Math.sqrt(1 + prevSlope * prevSlope) + Math.sqrt(1 + g.slope * g.slope)) *
+            (curX - prevX);
+          accumS += 0.5 * (dsChord + dsTrap);
 
           xArr[i] = curX;
           hArr[i] = g.h;
@@ -696,8 +754,8 @@
         let zeroS = accumS * 0.5;
         for (let i = 0; i < samples; i++) {
           if (xArr[i] <= 0 && xArr[i + 1] >= 0) {
-            const spanX = Math.max(1e-9, xArr[i + 1] - xArr[i]);
-            const t = (0 - xArr[i]) / spanX;
+            const span = Math.max(1e-9, xArr[i + 1] - xArr[i]);
+            const t = (0 - xArr[i]) / span;
             zeroS = sArr[i] + t * (sArr[i + 1] - sArr[i]);
             break;
           }
@@ -712,23 +770,22 @@
         state.maxTrackHeight = getCourseMaxHeight();
       }
 
+      // 指定 x 座標の幾何情報（高さ・傾き・接線角度・単位接線ベクトル成分）を取得する
       function getTrackGeometryAtX(x) {
         const clampedX = Math.max(-state.xMax, Math.min(state.xMax, x));
         const g = evalCourseHeightAndDerivs(clampedX);
         const angle = Math.atan(g.slope);
-        const cosA = Math.cos(angle);
-        const sinA = Math.sin(angle);
         return {
           x: clampedX,
           h: Math.max(0, g.h),
           slope: g.slope,
-          secondDeriv: g.secondDeriv,
           angle,
-          cosA,
-          sinA
+          cosA: Math.cos(angle),
+          sinA: Math.sin(angle)
         };
       }
 
+      // x 座標から弧長 s を補間取得する
       function arcLengthFromX(x) {
         if (!state.arcLut) rebuildArcLengthTable();
         const { sArr, xArr, samples } = state.arcLut;
@@ -748,6 +805,7 @@
         return sArr[lo] + t * (sArr[hi] - sArr[lo]);
       }
 
+      // 弧長 s から x 座標を補間取得する
       function xFromArcLength(s) {
         if (!state.arcLut) rebuildArcLengthTable();
         const { sArr, xArr, samples } = state.arcLut;
@@ -767,11 +825,12 @@
         return xArr[lo] + t * (xArr[hi] - xArr[lo]);
       }
 
+      // 右側斜面上で目標高さ h に最も近い弧長 s を求める
       function arcLengthForHeightRight(h) {
         if (!state.arcLut) rebuildArcLengthTable();
         const { sArr, xArr, hArr, samples } = state.arcLut;
         const maxRightH = Math.max(0.05, hArr[samples]);
-        const targetH = Math.max(0.02, Math.min(maxRightH * 0.98, h));
+        const targetH = Math.max(0.02, Math.min(maxRightH * 0.96, h));
 
         let startIdx = 0;
         while (startIdx < samples && xArr[startIdx] < 0) startIdx++;
@@ -788,6 +847,7 @@
         return sArr[bestIdx];
       }
 
+      // エネルギー履歴を登録する
       function recordHistorySample(K, U, E, Q) {
         state.history.push({
           t: state.simTime,
@@ -802,38 +862,43 @@
         }
       }
 
+      // 現在の状態から K, U, E, Q と幾何情報を算出する
+      function computeSnapshot() {
+        const x = xFromArcLength(state.s);
+        const geom = getTrackGeometryAtX(x);
+        const speed = Math.abs(state.v);
+        const K = 0.5 * state.mass * state.v * state.v;
+        const U = state.mass * state.gravity * geom.h;
+        const E = K + U;
+        const Q = state.frictionEnabled ? Math.max(0, state.initialEnergy - E) : 0;
+        return { geom, speed, K, U, E, Q };
+      }
+
+      // 初期高さからボール位置と履歴をリセットする
       function initSimulation(resetSpeed = true) {
-        const targetS = arcLengthForHeightRight(state.initHeight);
-        state.s = targetS;
-        if (resetSpeed) {
-          state.v = 0;
-        }
+        state.s = arcLengthForHeightRight(state.initHeight);
+        if (resetSpeed) state.v = 0;
         state.simTime = 0;
 
-        const geom = getTrackGeometryAtX(xFromArcLength(state.s));
-        const u0 = state.mass * state.gravity * geom.h;
-        const k0 = 0.5 * state.mass * state.v * state.v;
-        state.initialEnergy = Math.max(1e-6, u0 + k0);
+        const snap = computeSnapshot();
+        state.initialEnergy = Math.max(1e-6, snap.E);
         state.history = [];
-        recordHistorySample(k0, u0, u0 + k0, 0);
+        recordHistorySample(snap.K, snap.U, snap.E, 0);
         state.lastTimestamp = null;
 
-        updateUI(geom, k0, u0, u0 + k0, 0);
+        updateUI(snap);
       }
 
-      function getEffectiveFrictionCoeff() {
-        return state.frictionEnabled ? state.frictionCoeff : 0;
-      }
-
+      // 弧長加速度 ds/dt² を計算する
       function computeAcceleration(s, v) {
         const x = xFromArcLength(s);
         const geom = getTrackGeometryAtX(x);
         const gravAccel = -state.gravity * geom.sinA;
-        const effCoeff = getEffectiveFrictionCoeff();
-        const dampAccel = effCoeff > 0 ? -effCoeff * v : 0;
+        const dampAccel = state.frictionEnabled ? -state.frictionCoeff * v : 0;
         return gravAccel + dampAccel;
       }
 
+      // 4次ルンゲ＝クッタ（RK4）法で物理状態を1フレーム進める
       function stepPhysics(dt) {
         if (!state.isPlaying || state.isDragging || dt <= 0) return;
 
@@ -875,37 +940,15 @@
         }
 
         state.simTime += scaledDt;
-        const snap = computeEnergiesAndGeometry();
-        recordHistorySample(snap.K, snap.U, snap.E, snap.loss);
+        const snap = computeSnapshot();
+        recordHistorySample(snap.K, snap.U, snap.E, snap.Q);
       }
 
-      function computeEnergiesAndGeometry() {
-        const x = xFromArcLength(state.s);
-        const geom = getTrackGeometryAtX(x);
-        const speed = Math.abs(state.v);
-
-        const K = 0.5 * state.mass * state.v * state.v;
-        const U = state.mass * state.gravity * geom.h;
-        const E = K + U;
-        const loss = state.frictionEnabled ? Math.max(0, state.initialEnergy - E) : 0;
-
-        return { geom, speed, K, U, E, loss };
-      }
-
-      function updateUI(geomOverride, KOverride, UOverride, EOverride, lossOverride) {
-        const data = geomOverride
-          ? {
-              geom: geomOverride,
-              speed: Math.abs(state.v),
-              K: KOverride,
-              U: UOverride,
-              E: EOverride,
-              loss: lossOverride
-            }
-          : computeEnergiesAndGeometry();
-
-        const { geom, speed, K, U, E, loss } = data;
-        const E0 = state.initialEnergy;
+      // HUD・数値カード・積み上げバー・個別割合バーを更新する
+      function updateUI(snapOverride) {
+        const snap = snapOverride || computeSnapshot();
+        const { geom, speed, K, U, E, Q } = snap;
+        const E0 = Math.max(1e-6, state.initialEnergy);
 
         dom.hudHeight.textContent = `${geom.h.toFixed(2)} m`;
         dom.hudSpeed.textContent = `${speed.toFixed(2)} m/s`;
@@ -913,32 +956,31 @@
         dom.valK.textContent = `${K.toFixed(2)} J`;
         dom.valU.textContent = `${U.toFixed(2)} J`;
         dom.valE.textContent = `${E.toFixed(2)} J`;
-        dom.valLoss.textContent = `${loss.toFixed(2)} J`;
+        dom.valLoss.textContent = `${Q.toFixed(2)} J`;
         dom.valE0Label.textContent = `E₀ = ${E0.toFixed(2)} J`;
 
         if (!state.frictionEnabled) {
           dom.conservationBadge.className =
-            'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap';
-          dom.conservationBadge.innerHTML = '<span>✓</span><span>保存中 (OFF)</span>';
+            'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap';
+          dom.conservationBadge.innerHTML = '<span>✓</span><span>保存中</span>';
         } else {
           dom.conservationBadge.className =
-            'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0 whitespace-nowrap';
-          dom.conservationBadge.innerHTML = '<span>🔥</span><span>熱へ変換中 (ON)</span>';
+            'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0 whitespace-nowrap';
+          dom.conservationBadge.innerHTML = '<span>🔥</span><span>熱へ変換中</span>';
         }
 
-        const safeE0 = Math.max(1e-6, E0);
-        const pctKVal = Math.max(0, Math.min(100, (K / safeE0) * 100));
-        const pctUVal = Math.max(0, Math.min(100, (U / safeE0) * 100));
-        const pctLossVal = Math.max(0, Math.min(100, (loss / safeE0) * 100));
-        const pctEVal = Math.max(0, Math.min(100, (E / safeE0) * 100));
+        const pctKVal = Math.max(0, Math.min(100, (K / E0) * 100));
+        const pctUVal = Math.max(0, Math.min(100, (U / E0) * 100));
+        const pctQVal = Math.max(0, Math.min(100, (Q / E0) * 100));
+        const pctEVal = Math.max(0, Math.min(100, (E / E0) * 100));
 
         dom.stackedK.style.width = `${pctKVal.toFixed(1)}%`;
         dom.stackedU.style.width = `${pctUVal.toFixed(1)}%`;
-        dom.stackedLoss.style.width = `${pctLossVal.toFixed(1)}%`;
+        dom.stackedLoss.style.width = `${pctQVal.toFixed(1)}%`;
 
         dom.stackedK.textContent = pctKVal >= 14 ? `K ${pctKVal.toFixed(0)}%` : '';
         dom.stackedU.textContent = pctUVal >= 14 ? `U ${pctUVal.toFixed(0)}%` : '';
-        dom.stackedLoss.textContent = pctLossVal >= 14 ? `Q ${pctLossVal.toFixed(0)}%` : '';
+        dom.stackedLoss.textContent = pctQVal >= 14 ? `Q ${pctQVal.toFixed(0)}%` : '';
 
         dom.barK.style.width = `${pctKVal.toFixed(1)}%`;
         dom.barU.style.width = `${pctUVal.toFixed(1)}%`;
@@ -949,34 +991,34 @@
         dom.pctE.textContent = `${pctEVal.toFixed(0)}%`;
       }
 
+      // 物理座標 (x, h) をシミュレーションCanvas座標へ変換する
       function physToCanvas(x, h) {
         const w = state.width;
         const height = state.height;
-
         const maxTrackH = state.maxTrackHeight || getCourseMaxHeight();
-        const padX = Math.max(28, w * 0.08);
-        const padTop = Math.max(32, height * 0.14);
-        const padBottom = Math.max(22, height * 0.11);
+
+        const padX = Math.max(36, w * 0.08);
+        const padTop = Math.max(36, height * 0.14);
+        const padBottom = Math.max(24, height * 0.11);
 
         const usableW = Math.max(50, w - padX * 2);
         const usableH = Math.max(50, height - padTop - padBottom);
 
-        const scaleX = usableW / (2 * state.xMax);
-        const scaleY = usableH / Math.max(0.5, maxTrackH);
-        const scale = Math.min(scaleX, scaleY);
-
+        const scale = Math.min(usableW / (2 * state.xMax), usableH / Math.max(0.5, maxTrackH));
         const centerX = w * 0.5;
         const bottomY = height - padBottom;
 
-        const px = centerX + x * scale;
-        const py = bottomY - h * scale;
-
-        return { px, py, scale };
+        return {
+          px: centerX + x * scale,
+          py: bottomY - h * scale,
+          scale
+        };
       }
 
+      // キャンバス座標に最も近いコース上の弧長 s を求める（ドラッグ操作用）
       function canvasToNearestArcLength(px, py) {
         const maxS = state.maxArcS * 0.96;
-        const samples = 220;
+        const samples = 240;
         let bestS = state.s;
         let minDistSq = Infinity;
 
@@ -985,24 +1027,21 @@
           const xCand = xFromArcLength(sCand);
           const hCand = evalCourseHeightAndDerivs(xCand).h;
           const pt = physToCanvas(xCand, hCand);
-          const dx = px - pt.px;
-          const dy = py - pt.py;
-          const dSq = dx * dx + dy * dy;
+          const dSq = (px - pt.px) ** 2 + (py - pt.py) ** 2;
           if (dSq < minDistSq) {
             minDistSq = dSq;
             bestS = sCand;
           }
         }
-
         return bestS;
       }
 
-      function renderCanvas(data) {
+      // 上部2/3のシミュレーションCanvasを描画する
+      function renderSimCanvas(snap) {
         if (!ctx) return;
-
         const w = state.width;
         const hCanvas = state.height;
-        const { geom, speed } = data;
+        const { geom, speed } = snap;
 
         ctx.save();
         ctx.scale(state.dpr, state.dpr);
@@ -1011,10 +1050,15 @@
         const basePt = physToCanvas(0, 0);
         const maxHLabel = Math.max(2, Math.ceil(state.maxTrackHeight || 4));
 
+        // 高さ基準線（h = 0m 基準線、高さ目盛り線、初期高さ破線）
         if (state.showGuides) {
           ctx.strokeStyle = '#cbd5e1';
           ctx.lineWidth = 1;
           ctx.setLineDash([4, 4]);
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 12px Inter, "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
 
           for (let hMeter = 1; hMeter <= maxHLabel; hMeter++) {
             const gPt = physToCanvas(0, hMeter);
@@ -1022,15 +1066,12 @@
             ctx.moveTo(basePt.px - state.xMax * gPt.scale * 1.04, gPt.py);
             ctx.lineTo(basePt.px + state.xMax * gPt.scale * 1.04, gPt.py);
             ctx.stroke();
-
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '10px Inter, "Noto Sans JP", sans-serif';
-            ctx.textAlign = 'right';
-            ctx.fillText(`${hMeter}m`, basePt.px - state.xMax * gPt.scale * 1.05, gPt.py + 3);
+            ctx.fillText(`${hMeter}m`, basePt.px - state.xMax * gPt.scale * 1.05, gPt.py);
           }
           ctx.setLineDash([]);
 
-          ctx.strokeStyle = '#f59e0b';
+          // 基準高さ h = 0m
+          ctx.strokeStyle = '#d97706';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([6, 4]);
           ctx.beginPath();
@@ -1039,9 +1080,10 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
+          // 初期高さライン
           const clampedInitH = Math.min(state.maxTrackHeight * 0.96, state.initHeight);
           const initPt = physToCanvas(0, clampedInitH);
-          ctx.strokeStyle = 'rgba(37, 99, 235, 0.32)';
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
           ctx.lineWidth = 1.2;
           ctx.setLineDash([3, 3]);
           ctx.beginPath();
@@ -1051,7 +1093,8 @@
           ctx.setLineDash([]);
         }
 
-        const segments = 180;
+        // コース軌道の描画
+        const segments = 200;
         ctx.beginPath();
         for (let i = 0; i <= segments; i++) {
           const xVal = -state.xMax + (2 * state.xMax * i) / segments;
@@ -1066,6 +1109,7 @@
         ctx.lineWidth = 4.5;
         ctx.stroke();
 
+        // 摩擦ON時のドット表示
         if (state.frictionEnabled) {
           ctx.fillStyle = '#f59e0b';
           for (let i = 2; i < segments; i += 4) {
@@ -1078,15 +1122,15 @@
           }
         }
 
+        // ボール中心座標（法線方向に半径分オフセット）
         const ballPt = physToCanvas(geom.x, geom.h);
-        const ballRadius = Math.max(10, Math.min(17, 9 + state.mass * 0.75));
-
+        const ballRadius = Math.max(11, Math.min(18, 10 + state.mass * 0.7));
         const nx = -geom.sinA;
         const ny = -geom.cosA;
-
         const cx = ballPt.px + nx * ballRadius;
         const cy = ballPt.py + ny * ballRadius;
 
+        // 垂直高さ補助線
         if (state.showGuides && geom.h > 0.03) {
           ctx.strokeStyle = 'rgba(14, 165, 233, 0.55)';
           ctx.lineWidth = 1.4;
@@ -1098,23 +1142,24 @@
           ctx.setLineDash([]);
         }
 
+        // 接線方向の速度ベクトル矢印
         if (state.showVectors && speed > 0.08 && !state.isDragging) {
           const dirSign = state.v >= 0 ? 1 : -1;
           const tx = geom.cosA * dirSign;
           const ty = -geom.sinA * dirSign;
-          const arrowLen = Math.min(72, speed * 8.0);
+          const arrowLen = Math.min(76, speed * 8.2);
           const endX = cx + tx * arrowLen;
           const endY = cy + ty * arrowLen;
 
           ctx.strokeStyle = '#f43f5e';
-          ctx.lineWidth = 2.4;
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(cx, cy);
           ctx.lineTo(endX, endY);
           ctx.stroke();
 
           const headAngle = Math.atan2(endY - cy, endX - cx);
-          const headLen = 7.5;
+          const headLen = 8;
           ctx.fillStyle = '#f43f5e';
           ctx.beginPath();
           ctx.moveTo(endX, endY);
@@ -1130,6 +1175,7 @@
           ctx.fill();
         }
 
+        // ボール本体
         const grad = ctx.createRadialGradient(
           cx - ballRadius * 0.35,
           cy - ballRadius * 0.35,
@@ -1151,7 +1197,7 @@
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.font = 'bold 10px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(`${state.mass}kg`, cx, cy);
@@ -1159,9 +1205,9 @@
         ctx.restore();
       }
 
+      // 下部1/3のエネルギー時間推移折れ線グラフを描画する
       function renderHistoryGraph() {
         if (!gCtx) return;
-
         const w = state.graphWidth;
         const h = state.graphHeight;
 
@@ -1169,20 +1215,20 @@
         gCtx.scale(state.graphDpr, state.graphDpr);
         gCtx.clearRect(0, 0, w, h);
 
-        const padLeft = 32;
-        const padRight = 8;
-        const padTop = 8;
-        const padBottom = 18;
+        const padLeft = 42;
+        const padRight = 10;
+        const padTop = 10;
+        const padBottom = 22;
 
         const plotW = Math.max(40, w - padLeft - padRight);
         const plotH = Math.max(24, h - padTop - padBottom);
-
         const yMax = Math.max(10, state.initialEnergy * 1.15);
 
-        gCtx.strokeStyle = '#e2e8f0';
+        // 縦軸グリッドとラベル
+        gCtx.strokeStyle = '#cbd5e1';
         gCtx.lineWidth = 1;
-        gCtx.font = '9.5px Inter, sans-serif';
-        gCtx.fillStyle = '#64748b';
+        gCtx.font = '600 11px Inter, sans-serif';
+        gCtx.fillStyle = '#475569';
         gCtx.textAlign = 'right';
         gCtx.textBaseline = 'middle';
 
@@ -1194,30 +1240,31 @@
           gCtx.moveTo(padLeft, yPos);
           gCtx.lineTo(padLeft + plotW, yPos);
           gCtx.stroke();
-
-          const valLabel = (yMax * ratio).toFixed(0);
-          gCtx.fillText(`${valLabel}J`, padLeft - 4, yPos);
+          gCtx.fillText(`${(yMax * ratio).toFixed(0)} J`, padLeft - 5, yPos);
         }
 
+        // 横軸ラベル
         const tEnd = Math.max(state.historyWindowSec, state.simTime);
         const tStart = tEnd - state.historyWindowSec;
-        gCtx.fillStyle = '#64748b';
         gCtx.textBaseline = 'top';
         gCtx.textAlign = 'left';
-        gCtx.fillText(`${tStart.toFixed(1)}s`, padLeft, padTop + plotH + 3);
+        gCtx.fillText(`${tStart.toFixed(1)}s`, padLeft, padTop + plotH + 4);
+        gCtx.textAlign = 'center';
+        gCtx.fillText('時間 (s)', padLeft + plotW * 0.5, padTop + plotH + 4);
         gCtx.textAlign = 'right';
-        gCtx.fillText(`${tEnd.toFixed(1)}s`, padLeft + plotW, padTop + plotH + 3);
+        gCtx.fillText(`${tEnd.toFixed(1)}s`, padLeft + plotW, padTop + plotH + 4);
 
+        // K・U・E・Q 系列の描画
         const pts = state.history;
         if (pts.length >= 2) {
-          const seriesDefs = [
-            { key: 'E', color: '#4f46e5', width: 2.0, dash: [] },
-            { key: 'U', color: '#0ea5e9', width: 1.8, dash: [] },
-            { key: 'K', color: '#f43f5e', width: 1.8, dash: [] },
-            { key: 'Q', color: '#f59e0b', width: 1.6, dash: [4, 2] }
+          const series = [
+            { key: 'E', color: '#4f46e5', width: 2.2, dash: [] },
+            { key: 'U', color: '#0ea5e9', width: 2.0, dash: [] },
+            { key: 'K', color: '#f43f5e', width: 2.0, dash: [] },
+            { key: 'Q', color: '#f59e0b', width: 1.8, dash: [4, 2] }
           ];
 
-          seriesDefs.forEach((sDef) => {
+          series.forEach((sDef) => {
             gCtx.beginPath();
             gCtx.strokeStyle = sDef.color;
             gCtx.lineWidth = sDef.width;
@@ -1247,6 +1294,7 @@
         gCtx.restore();
       }
 
+      // ResizeObserver / window resize に合わせて高DPIキャンバスサイズを更新し再描画する
       function handleResize() {
         if (dom.container && dom.canvas) {
           const rect = dom.container.getBoundingClientRect();
@@ -1257,115 +1305,114 @@
           state.width = w;
           state.height = h;
           state.dpr = dpr;
-
           dom.canvas.width = Math.floor(w * dpr);
           dom.canvas.height = Math.floor(h * dpr);
         }
 
         if (dom.graphContainer && dom.historyCanvas) {
           const gRect = dom.graphContainer.getBoundingClientRect();
-          const gw = Math.max(140, Math.floor(gRect.width));
+          const gw = Math.max(160, Math.floor(gRect.width));
           const gh = Math.max(80, Math.floor(gRect.height));
           const gdpr = Math.min(window.devicePixelRatio || 1, 2);
 
           state.graphWidth = gw;
           state.graphHeight = gh;
           state.graphDpr = gdpr;
-
           dom.historyCanvas.width = Math.floor(gw * gdpr);
           dom.historyCanvas.height = Math.floor(gh * gdpr);
         }
 
-        const data = computeEnergiesAndGeometry();
-        renderCanvas(data);
+        const snap = computeSnapshot();
+        renderSimCanvas(snap);
         renderHistoryGraph();
-        updateUI(data.geom, data.K, data.U, data.E, data.loss);
+        updateUI(snap);
       }
 
+      // 摩擦トグルスイッチと係数スライダーの見た目を同期する
       function syncFrictionUI() {
-        const isOn = state.frictionEnabled;
-        if (dom.frictionToggle) {
-          dom.frictionToggle.checked = isOn;
+        const on = state.frictionEnabled;
+        if (dom.frictionSwitchBtn) {
+          dom.frictionSwitchBtn.setAttribute('aria-checked', String(on));
+          dom.frictionSwitchBtn.className = on
+            ? 'relative inline-flex h-5 w-10 items-center rounded-full bg-amber-500 transition-colors cursor-pointer shrink-0'
+            : 'relative inline-flex h-5 w-10 items-center rounded-full bg-slate-300 transition-colors cursor-pointer shrink-0';
         }
-        if (dom.frictionModeBtn) {
-          dom.frictionModeBtn.setAttribute('aria-checked', String(isOn));
-          dom.frictionModeBtn.textContent = isOn ? 'ON' : 'OFF';
-          if (isOn) {
-            dom.frictionModeBtn.className =
-              'px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer bg-amber-500 text-white border-amber-600 shadow-xs hover:bg-amber-600';
-          } else {
-            dom.frictionModeBtn.className =
-              'px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200';
-          }
+        if (dom.frictionSwitchThumb) {
+          dom.frictionSwitchThumb.className = on
+            ? 'inline-block h-4 w-4 translate-x-5 rounded-full bg-white shadow-xs transition-transform'
+            : 'inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-xs transition-transform';
+        }
+        if (dom.frictionStatusLabel) {
+          dom.frictionStatusLabel.textContent = on ? 'ON' : 'OFF';
+          dom.frictionStatusLabel.className = on
+            ? 'font-sans text-xs font-bold text-amber-700 min-w-[2.2rem]'
+            : 'font-sans text-xs font-bold text-slate-600 min-w-[2.2rem]';
         }
         if (dom.frictionSlider) {
-          dom.frictionSlider.disabled = !isOn;
+          dom.frictionSlider.disabled = !on;
         }
-        if (dom.frictionControlBox) {
-          if (isOn) {
-            dom.frictionControlBox.classList.remove('opacity-45', 'pointer-events-none');
+        if (dom.frictionSliderWrap) {
+          if (on) {
+            dom.frictionSliderWrap.classList.remove('opacity-45', 'pointer-events-none');
           } else {
-            dom.frictionControlBox.classList.add('opacity-45', 'pointer-events-none');
+            dom.frictionSliderWrap.classList.add('opacity-45', 'pointer-events-none');
           }
         }
         if (dom.frictionDisplay) {
-          if (isOn) {
+          if (on) {
             dom.frictionDisplay.textContent = state.frictionCoeff.toFixed(2);
-            dom.frictionDisplay.className = 'font-mono text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full min-w-[2.6rem] text-center';
+            dom.frictionDisplay.className =
+              'font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full text-xs sm:text-sm min-w-[3.1rem] text-center';
           } else {
             dom.frictionDisplay.textContent = '0.00';
-            dom.frictionDisplay.className = 'font-mono text-[11px] font-bold text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded-full min-w-[2.6rem] text-center';
+            dom.frictionDisplay.className =
+              'font-bold text-slate-500 bg-white border border-slate-300 px-2 py-0.5 rounded-full text-xs sm:text-sm min-w-[3.1rem] text-center';
           }
         }
       }
 
-      function setFrictionEnabled(enabled, notify = true) {
+      // 摩擦・減衰のON/OFFを切り替える
+      function setFrictionEnabled(enabled) {
         state.frictionEnabled = Boolean(enabled);
         syncFrictionUI();
 
-        const data = computeEnergiesAndGeometry();
-        if (state.frictionEnabled) {
-          state.initialEnergy = Math.max(1e-6, data.E + data.loss);
-          if (notify) showBanner('摩擦・減衰を ON にしました（熱 Q へ変換）');
-        } else {
-          state.initialEnergy = Math.max(1e-6, data.E);
-          if (notify) showBanner('摩擦・減衰を OFF にしました（力学的エネルギー保存）');
-        }
-        recordHistorySample(data.K, data.U, data.E, state.frictionEnabled ? data.loss : 0);
-        updateUI(data.geom, data.K, data.U, data.E, state.frictionEnabled ? data.loss : 0);
+        const snap = computeSnapshot();
+        state.initialEnergy = Math.max(1e-6, state.frictionEnabled ? snap.E + snap.Q : snap.E);
+        recordHistorySample(snap.K, snap.U, snap.E, snap.Q);
+        updateUI(snap);
+        showBanner(
+          state.frictionEnabled
+            ? '摩擦・減衰 ON（力学エネルギーが熱 Q へ変換されます）'
+            : '摩擦・減衰 OFF（力学的エネルギー E は保存されます）'
+        );
       }
 
+      // 再生速度ボタン表示を同期する
+      function syncSpeedUI() {
+        const isSlow = state.timeScale < 0.99;
+        dom.speedBadgeText.textContent = isSlow ? '0.5x' : '1.0x';
+        dom.speedToggleBtn.setAttribute('aria-pressed', String(isSlow));
+        dom.speedToggleBtn.className = isSlow
+          ? 'num-mono px-2.5 py-1 rounded-lg font-semibold text-xs sm:text-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-300 transition cursor-pointer whitespace-nowrap'
+          : 'num-mono px-2.5 py-1 rounded-lg font-semibold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer whitespace-nowrap';
+      }
+
+      // 一時停止／再生ボタン表示を同期する
       function syncPlayPauseUI() {
         if (state.isPlaying) {
           dom.playPauseIcon.textContent = '⏸';
           dom.playPauseText.textContent = '一時停止';
-          dom.playPauseBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-          dom.playPauseBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+          dom.playPauseBtn.className =
+            'px-3 py-1 rounded-lg font-semibold text-xs sm:text-sm bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-xs transition flex items-center gap-1 cursor-pointer whitespace-nowrap';
         } else {
           dom.playPauseIcon.textContent = '▶';
           dom.playPauseText.textContent = '再生';
-          dom.playPauseBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-          dom.playPauseBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+          dom.playPauseBtn.className =
+            'px-3 py-1 rounded-lg font-semibold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-xs transition flex items-center gap-1 cursor-pointer whitespace-nowrap';
         }
       }
 
-      function syncSpeedUI() {
-        const isSlow = state.timeScale < 0.99;
-        if (dom.speedBadgeText) {
-          dom.speedBadgeText.textContent = isSlow ? '0.5x' : '1.0x';
-        }
-        if (dom.speedToggleBtn) {
-          dom.speedToggleBtn.setAttribute('aria-pressed', String(isSlow));
-          if (isSlow) {
-            dom.speedToggleBtn.className =
-              'px-2 py-1 rounded-lg font-mono font-semibold text-xs bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 border border-indigo-300 transition flex items-center gap-1 cursor-pointer whitespace-nowrap';
-          } else {
-            dom.speedToggleBtn.className =
-              'px-2 py-1 rounded-lg font-mono font-semibold text-xs bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-300 transition flex items-center gap-1 cursor-pointer whitespace-nowrap';
-          }
-        }
-      }
-
+      // コース選択ボタンのアクティブ状態を更新する
       function syncCourseUI() {
         const labels = {
           parabola: '放物線ボウル',
@@ -1373,15 +1420,15 @@
           wave: 'W字（中央の山）'
         };
         dom.courseBtns.forEach((btn) => {
-          const c = btn.getAttribute('data-course');
-          const active = c === state.courseType;
+          const active = btn.getAttribute('data-course') === state.courseType;
           btn.className = active
-            ? 'course-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white text-blue-700 shadow-xs transition cursor-pointer whitespace-nowrap'
-            : 'course-btn px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
+            ? 'course-btn px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-2xs transition cursor-pointer whitespace-nowrap'
+            : 'course-btn px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
         });
         return labels[state.courseType] || state.courseType;
       }
 
+      // コースを変更する
       function setCourse(courseType) {
         if (!['parabola', 'ramp', 'wave'].includes(courseType)) return;
         state.courseType = courseType;
@@ -1401,22 +1448,14 @@
         showBanner(`コースを「${label}」に切り替えました`);
       }
 
-      function bindControls() {
-        dom.courseBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const c = btn.getAttribute('data-course');
-            setCourse(c);
-          });
+      // UI操作とキャンバスドラッグイベントをバインドする
+      function bindEvents() {
+        dom.speedToggleBtn.addEventListener('click', () => {
+          state.timeScale = state.timeScale < 0.99 ? 1.0 : 0.5;
+          state.lastTimestamp = null;
+          syncSpeedUI();
+          showBanner(state.timeScale < 0.99 ? '再生速度：0.5x' : '再生速度：1.0x');
         });
-
-        if (dom.speedToggleBtn) {
-          dom.speedToggleBtn.addEventListener('click', () => {
-            state.timeScale = state.timeScale < 0.99 ? 1.0 : 0.5;
-            state.lastTimestamp = null;
-            syncSpeedUI();
-            showBanner(state.timeScale < 0.99 ? '0.5倍速再生に切り替えました' : '1.0倍速再生に戻しました');
-          });
-        }
 
         dom.playPauseBtn.addEventListener('click', () => {
           state.isPlaying = !state.isPlaying;
@@ -1426,7 +1465,13 @@
 
         dom.resetBtn.addEventListener('click', () => {
           initSimulation(true);
-          showBanner('初期位置からリセットしました');
+          showBanner('初期位置へリセットしました');
+        });
+
+        dom.courseBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setCourse(btn.getAttribute('data-course'));
+          });
         });
 
         dom.toggleVectors.addEventListener('change', (e) => {
@@ -1450,9 +1495,9 @@
           if (Number.isNaN(val)) return;
           state.mass = val;
           dom.massDisplay.textContent = `${val.toFixed(1)} kg`;
-          const data = computeEnergiesAndGeometry();
-          state.initialEnergy = Math.max(1e-6, data.K + data.U + data.loss);
-          updateUI();
+          const snap = computeSnapshot();
+          state.initialEnergy = Math.max(1e-6, snap.E + snap.Q);
+          updateUI(snap);
         });
 
         dom.gravitySlider.addEventListener('input', (e) => {
@@ -1460,9 +1505,9 @@
           if (Number.isNaN(val)) return;
           state.gravity = val;
           dom.gravityDisplay.textContent = `${val.toFixed(1)} m/s²`;
-          const data = computeEnergiesAndGeometry();
-          state.initialEnergy = Math.max(1e-6, data.K + data.U + data.loss);
-          updateUI();
+          const snap = computeSnapshot();
+          state.initialEnergy = Math.max(1e-6, snap.E + snap.Q);
+          updateUI(snap);
         });
 
         dom.gPresets.forEach((btn) => {
@@ -1472,22 +1517,16 @@
             state.gravity = gVal;
             dom.gravitySlider.value = gVal.toFixed(1);
             dom.gravityDisplay.textContent = `${gVal.toFixed(1)} m/s²`;
-            const data = computeEnergiesAndGeometry();
-            state.initialEnergy = Math.max(1e-6, data.K + data.U + data.loss);
-            updateUI();
+            const snap = computeSnapshot();
+            state.initialEnergy = Math.max(1e-6, snap.E + snap.Q);
+            updateUI(snap);
             showBanner(`重力加速度を ${gVal.toFixed(1)} m/s² に設定`);
           });
         });
 
-        dom.frictionToggle.addEventListener('change', (e) => {
-          setFrictionEnabled(Boolean(e.target.checked), true);
+        dom.frictionSwitchBtn.addEventListener('click', () => {
+          setFrictionEnabled(!state.frictionEnabled);
         });
-
-        if (dom.frictionModeBtn) {
-          dom.frictionModeBtn.addEventListener('click', () => {
-            setFrictionEnabled(!state.frictionEnabled, true);
-          });
-        }
 
         dom.frictionSlider.addEventListener('input', (e) => {
           const val = parseFloat(e.target.value);
@@ -1498,35 +1537,34 @@
           }
         });
 
+        // ボールのドラッグ操作で初期高さを変更する
         function getPointerPos(evt) {
           const rect = dom.canvas.getBoundingClientRect();
           const clientX = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
           const clientY = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
-          return {
-            px: clientX - rect.left,
-            py: clientY - rect.top
-          };
+          return { px: clientX - rect.left, py: clientY - rect.top };
+        }
+
+        function updateFromDrag(px, py) {
+          const newS = canvasToNearestArcLength(px, py);
+          state.s = newS;
+          state.v = 0;
+          const newH = evalCourseHeightAndDerivs(xFromArcLength(newS)).h;
+          const maxH = parseFloat(dom.initHeightSlider.max) || 3.6;
+          state.initHeight = Math.max(0.05, newH);
+          dom.initHeightSlider.value = Math.min(maxH, Math.max(0.4, state.initHeight)).toFixed(2);
+          dom.initHeightDisplay.textContent = `${state.initHeight.toFixed(2)} m`;
+          initSimulation(true);
         }
 
         function onPointerDown(evt) {
           const { px, py } = getPointerPos(evt);
-          const xCur = xFromArcLength(state.s);
-          const hCur = evalCourseHeightAndDerivs(xCur).h;
-          const ballPt = physToCanvas(xCur, hCur);
-          const dist = Math.hypot(px - ballPt.px, py - ballPt.py - 12);
-
-          if (dist <= 44) {
+          const curX = xFromArcLength(state.s);
+          const curH = evalCourseHeightAndDerivs(curX).h;
+          const pt = physToCanvas(curX, curH);
+          if (Math.hypot(px - pt.px, py - (pt.py - 12)) <= 46) {
             state.isDragging = true;
-            state.v = 0;
-            const newS = canvasToNearestArcLength(px, py);
-            state.s = newS;
-            const newX = xFromArcLength(newS);
-            const newH = evalCourseHeightAndDerivs(newX).h;
-            const maxH = parseFloat(dom.initHeightSlider.max) || 3.6;
-            state.initHeight = Math.max(0.1, newH);
-            dom.initHeightSlider.value = Math.min(maxH, state.initHeight).toFixed(2);
-            dom.initHeightDisplay.textContent = `${state.initHeight.toFixed(2)} m`;
-            initSimulation(true);
+            updateFromDrag(px, py);
           }
         }
 
@@ -1534,16 +1572,7 @@
           if (!state.isDragging) return;
           if (evt.cancelable) evt.preventDefault();
           const { px, py } = getPointerPos(evt);
-          const newS = canvasToNearestArcLength(px, py);
-          state.s = newS;
-          state.v = 0;
-          const newX = xFromArcLength(newS);
-          const newH = evalCourseHeightAndDerivs(newX).h;
-          const maxH = parseFloat(dom.initHeightSlider.max) || 3.6;
-          state.initHeight = Math.max(0.05, newH);
-          dom.initHeightSlider.value = Math.min(maxH, Math.max(0.4, state.initHeight)).toFixed(2);
-          dom.initHeightDisplay.textContent = `${state.initHeight.toFixed(2)} m`;
-          initSimulation(true);
+          updateFromDrag(px, py);
         }
 
         function onPointerUp() {
@@ -1562,43 +1591,37 @@
         window.addEventListener('touchend', onPointerUp);
 
         window.addEventListener('resize', handleResize);
-
         if (typeof ResizeObserver !== 'undefined') {
-          const ro = new ResizeObserver(() => {
-            handleResize();
-          });
+          const ro = new ResizeObserver(handleResize);
           if (dom.container) ro.observe(dom.container);
           if (dom.graphContainer) ro.observe(dom.graphContainer);
         }
       }
 
+      // メインアニメーションループ
       function animationLoop(timestamp) {
         try {
-          if (state.lastTimestamp === null) {
-            state.lastTimestamp = timestamp;
-          }
-          const rawDt = (timestamp - state.lastTimestamp) / 1000;
-          const dt = Math.max(0, Math.min(0.05, rawDt));
+          if (state.lastTimestamp === null) state.lastTimestamp = timestamp;
+          const dt = Math.max(0, Math.min(0.05, (timestamp - state.lastTimestamp) / 1000));
           state.lastTimestamp = timestamp;
 
           stepPhysics(dt);
-
-          const data = computeEnergiesAndGeometry();
-          renderCanvas(data);
+          const snap = computeSnapshot();
+          renderSimCanvas(snap);
           renderHistoryGraph();
-          updateUI(data.geom, data.K, data.U, data.E, data.loss);
+          updateUI(snap);
         } catch (err) {
-          console.error('シミュレーション描画エラー:', err);
-          showBanner('描画中にエラーが発生しました。リセットをお試しください。');
+          console.error('シミュレーションループエラー:', err);
+          showBanner('描画エラーが発生しました。リセットをお試しください。');
         }
-
         requestAnimationFrame(animationLoop);
       }
 
+      // 初期化エントリポイント
       window.addEventListener('DOMContentLoaded', () => {
         try {
           rebuildArcLengthTable();
-          bindControls();
+          bindEvents();
           syncCourseUI();
           syncFrictionUI();
           syncSpeedUI();
