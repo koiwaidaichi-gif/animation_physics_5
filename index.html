@@ -124,9 +124,9 @@
     </div>
   </header>
 
-  <!-- 1画面完結メインレイアウト（タブレット・デスクトップ: 左=アニメーション+操作パネル / 右=エネルギー分布+時間推移グラフ） -->
+  <!-- 1画面完結メインレイアウト（左=コースシミュレーション+エネルギー時間推移 / 右=エネルギー分布+縦積みコントロールバッジ） -->
   <main class="flex-1 min-h-0 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-2 grid grid-cols-1 md:grid-cols-12 gap-2.5">
-    <!-- 左カラム（7/12）: 上部に軌道アニメーション、下部にパラメータ操作パネル -->
+    <!-- 左カラム（7/12）: 上部にコースシミュレーション、下部にエネルギー時間推移 -->
     <section class="md:col-span-7 flex flex-col gap-2 min-h-0">
       <!-- 軌道・ボールシミュレーションカード -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col flex-1 min-h-[180px] sm:min-h-[200px]">
@@ -203,126 +203,36 @@
         </div>
       </div>
 
-      <!-- コンパクトなパラメータ操作パネル -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-3 py-2 shrink-0">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-2.5 gap-y-2 items-start">
-          <!-- 1. 初期高さ -->
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
-              <label for="initHeightSlider" class="font-semibold text-slate-700 whitespace-nowrap truncate">初期高さ</label>
-              <span id="initHeightDisplay" class="font-mono font-bold text-blue-600 whitespace-nowrap shrink-0">2.50 m</span>
-            </div>
-            <input
-              id="initHeightSlider"
-              type="range"
-              min="0.40"
-              max="3.60"
-              step="0.05"
-              value="2.50"
-              class="sim-slider w-full block"
-            />
-            <div class="flex justify-between text-[10px] text-slate-400 font-mono whitespace-nowrap">
-              <span>0.4m</span>
-              <span>3.6m</span>
-            </div>
+      <!-- エネルギー時間推移グラフカード（コースシミュレーションの下に配置） -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col flex-1 min-h-[125px] sm:min-h-[145px]">
+        <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+          <h2 class="text-xs sm:text-sm font-bold text-slate-800">エネルギー時間推移</h2>
+          <div class="flex items-center gap-2 text-[10px] font-medium text-slate-600 shrink-0">
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2 h-0.5 bg-rose-500 inline-block"></span>K
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2 h-0.5 bg-sky-500 inline-block"></span>U
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2 h-0.5 bg-indigo-600 inline-block"></span>E
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2 h-0.5 bg-amber-500 inline-block"></span>Q
+            </span>
           </div>
+        </div>
 
-          <!-- 2. 質量 m -->
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
-              <label for="massSlider" class="font-semibold text-slate-700 whitespace-nowrap truncate">質量 (m)</label>
-              <span id="massDisplay" class="font-mono font-bold text-blue-600 whitespace-nowrap shrink-0">2.0 kg</span>
-            </div>
-            <input
-              id="massSlider"
-              type="range"
-              min="0.5"
-              max="10.0"
-              step="0.5"
-              value="2.0"
-              class="sim-slider w-full block"
-            />
-            <div class="flex justify-between text-[10px] text-slate-400 font-mono whitespace-nowrap">
-              <span>0.5kg</span>
-              <span>10.0kg</span>
-            </div>
-          </div>
-
-          <!-- 3. 重力加速度 g + プリセット -->
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
-              <label for="gravitySlider" class="font-semibold text-slate-700 whitespace-nowrap truncate">重力 (g)</label>
-              <span id="gravityDisplay" class="font-mono font-bold text-blue-600 whitespace-nowrap shrink-0">9.8 m/s²</span>
-            </div>
-            <input
-              id="gravitySlider"
-              type="range"
-              min="1.6"
-              max="24.8"
-              step="0.1"
-              value="9.8"
-              class="sim-slider w-full block"
-            />
-            <div class="flex items-center justify-between gap-1 pt-0.5">
-              <button type="button" data-g="1.6" class="g-preset flex-1 text-[10px] py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition cursor-pointer">
-                月
-              </button>
-              <button type="button" data-g="9.8" class="g-preset flex-1 text-[10px] py-0.5 rounded bg-blue-100 hover:bg-blue-200 text-blue-800 font-semibold transition cursor-pointer">
-                地球
-              </button>
-              <button type="button" data-g="3.7" class="g-preset flex-1 text-[10px] py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition cursor-pointer">
-                火星
-              </button>
-              <button type="button" data-g="24.8" class="g-preset flex-1 text-[10px] py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition cursor-pointer">
-                木星
-              </button>
-            </div>
-          </div>
-
-          <!-- 4. 摩擦・減衰 -->
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
-              <span class="font-semibold text-slate-700 whitespace-nowrap truncate">摩擦・減衰</span>
-              <div class="flex items-center gap-1 shrink-0">
-                <button
-                  id="frictionModeBtn"
-                  type="button"
-                  role="switch"
-                  aria-checked="false"
-                  aria-label="摩擦・減衰のON/OFF切り替え"
-                  class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer whitespace-nowrap shrink-0 bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200"
-                >
-                  OFF
-                </button>
-                <span id="frictionDisplay" class="font-mono text-[10px] font-bold text-slate-400 whitespace-nowrap shrink-0 w-7 text-right">0.00</span>
-              </div>
-            </div>
-            <input id="frictionToggle" type="checkbox" class="sr-only" tabindex="-1" aria-hidden="true" />
-            <div id="frictionControlBox" class="opacity-45 pointer-events-none transition-opacity pt-0.5 min-w-0">
-              <input
-                id="frictionSlider"
-                type="range"
-                min="0.01"
-                max="0.35"
-                step="0.01"
-                value="0.08"
-                disabled
-                class="sim-slider w-full block"
-              />
-              <div class="flex justify-between text-[10px] text-slate-400 font-mono whitespace-nowrap">
-                <span>弱 (0.01)</span>
-                <span>強 (0.35)</span>
-              </div>
-            </div>
-          </div>
+        <div id="graphContainer" class="relative flex-1 min-h-[90px] w-full bg-slate-50/70 rounded-lg border border-slate-100 overflow-hidden">
+          <canvas id="historyCanvas" class="sim-canvas"></canvas>
         </div>
       </div>
     </section>
 
-    <!-- 右カラム（5/12）: エネルギー数値・バー分布 + 時間推移グラフ -->
+    <!-- 右カラム（5/12）: 上部にエネルギー分布、右下に縦積みコントロールバッジ -->
     <aside class="md:col-span-5 flex flex-col gap-2 min-h-0">
       <!-- エネルギー分布カード -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2.5 shrink-0">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2 shrink-0">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">エネルギー分布</h2>
@@ -373,24 +283,24 @@
 
         <!-- 積み上げバー (K + U + Q) -->
         <div>
-          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700 mb-1">
+          <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-slate-600 mb-1">
             <span>積み上げ内訳 (K + U + Q)</span>
             <span id="valE0Label" class="font-mono text-slate-700">E₀ = 0.00 J</span>
           </div>
-          <div class="w-full h-7 sm:h-8 bg-slate-100 rounded-lg overflow-hidden border border-slate-200 flex p-0.5 gap-0.5">
+          <div class="w-full h-4 sm:h-5 bg-slate-100 rounded-lg overflow-hidden border border-slate-200 flex p-0.5 gap-0.5">
             <div
               id="stackedK"
-              class="h-full bg-rose-500 rounded-l transition-[width] duration-75 flex items-center justify-center text-[11px] font-bold text-white overflow-hidden whitespace-nowrap"
+              class="h-full bg-rose-500 rounded-l transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap"
               style="width: 0%;"
             ></div>
             <div
               id="stackedU"
-              class="h-full bg-sky-500 transition-[width] duration-75 flex items-center justify-center text-[11px] font-bold text-white overflow-hidden whitespace-nowrap"
+              class="h-full bg-sky-500 transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap"
               style="width: 100%;"
             ></div>
             <div
               id="stackedLoss"
-              class="h-full bg-amber-400 rounded-r transition-[width] duration-75 flex items-center justify-center text-[11px] font-bold text-amber-950 overflow-hidden whitespace-nowrap"
+              class="h-full bg-amber-400 rounded-r transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-amber-950 overflow-hidden whitespace-nowrap"
               style="width: 0%;"
             ></div>
           </div>
@@ -430,28 +340,124 @@
         </div>
       </div>
 
-      <!-- エネルギー時間推移グラフカード（縦長になりすぎないよう高さ上限を設定） -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col flex-1 min-h-[110px] max-h-[175px] lg:max-h-[195px]">
-        <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
-          <h2 class="text-xs sm:text-sm font-bold text-slate-800">エネルギー時間推移</h2>
-          <div class="flex items-center gap-2 text-[10px] font-medium text-slate-600 shrink-0">
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2 h-0.5 bg-rose-500 inline-block"></span>K
+      <!-- 右下：縦積みコントロールバッジパネル -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-2.5 flex flex-col justify-between gap-1.5 flex-1 min-h-0 overflow-y-auto">
+        <!-- 1. 初期高さバッジ -->
+        <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 px-2.5 py-1.5 space-y-1 shrink-0">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label for="initHeightSlider" class="font-semibold text-slate-700 whitespace-nowrap">初期高さ</label>
+            <span id="initHeightDisplay" class="font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap">
+              2.50 m
             </span>
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2 h-0.5 bg-sky-500 inline-block"></span>U
-            </span>
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2 h-0.5 bg-indigo-600 inline-block"></span>E
-            </span>
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2 h-0.5 bg-amber-500 inline-block"></span>Q
-            </span>
+          </div>
+          <input
+            id="initHeightSlider"
+            type="range"
+            min="0.40"
+            max="3.60"
+            step="0.05"
+            value="2.50"
+            class="sim-slider w-full block"
+          />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+            <span>0.4m</span>
+            <span>3.6m</span>
           </div>
         </div>
 
-        <div id="graphContainer" class="relative flex-1 min-h-[80px] w-full bg-slate-50/70 rounded-lg border border-slate-100 overflow-hidden">
-          <canvas id="historyCanvas" class="sim-canvas"></canvas>
+        <!-- 2. 質量 m バッジ -->
+        <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 px-2.5 py-1.5 space-y-1 shrink-0">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label for="massSlider" class="font-semibold text-slate-700 whitespace-nowrap">質量 (m)</label>
+            <span id="massDisplay" class="font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap">
+              2.0 kg
+            </span>
+          </div>
+          <input
+            id="massSlider"
+            type="range"
+            min="0.5"
+            max="10.0"
+            step="0.5"
+            value="2.0"
+            class="sim-slider w-full block"
+          />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+            <span>0.5kg</span>
+            <span>10.0kg</span>
+          </div>
+        </div>
+
+        <!-- 3. 重力加速度 g + プリセットバッジ -->
+        <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 px-2.5 py-1.5 space-y-1 shrink-0">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label for="gravitySlider" class="font-semibold text-slate-700 whitespace-nowrap">重力 (g)</label>
+            <span id="gravityDisplay" class="font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap">
+              9.8 m/s²
+            </span>
+          </div>
+          <input
+            id="gravitySlider"
+            type="range"
+            min="1.6"
+            max="24.8"
+            step="0.1"
+            value="9.8"
+            class="sim-slider w-full block"
+          />
+          <div class="flex items-center justify-between gap-1 pt-0.5">
+            <button type="button" data-g="1.6" class="g-preset flex-1 text-[10px] py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">
+              月
+            </button>
+            <button type="button" data-g="9.8" class="g-preset flex-1 text-[10px] py-0.5 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-200 font-semibold transition cursor-pointer">
+              地球
+            </button>
+            <button type="button" data-g="3.7" class="g-preset flex-1 text-[10px] py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">
+              火星
+            </button>
+            <button type="button" data-g="24.8" class="g-preset flex-1 text-[10px] py-0.5 rounded-full bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">
+              木星
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. 摩擦・減衰バッジ -->
+        <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 px-2.5 py-1.5 space-y-1 shrink-0">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-700 whitespace-nowrap">摩擦・減衰</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                id="frictionModeBtn"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="摩擦・減衰のON/OFF切り替え"
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer whitespace-nowrap shrink-0 bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200"
+              >
+                OFF
+              </button>
+              <span id="frictionDisplay" class="font-mono text-[11px] font-bold text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0 min-w-[2.6rem] text-center">
+                0.00
+              </span>
+            </div>
+          </div>
+          <input id="frictionToggle" type="checkbox" class="sr-only" tabindex="-1" aria-hidden="true" />
+          <div id="frictionControlBox" class="opacity-45 pointer-events-none transition-opacity pt-0.5">
+            <input
+              id="frictionSlider"
+              type="range"
+              min="0.01"
+              max="0.35"
+              step="0.01"
+              value="0.08"
+              disabled
+              class="sim-slider w-full block"
+            />
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+              <span>弱 (0.01)</span>
+              <span>強 (0.35)</span>
+            </div>
+          </div>
         </div>
       </div>
     </aside>
@@ -496,7 +502,7 @@
         dpr: 1,
 
         graphWidth: 480,
-        graphHeight: 140,
+        graphHeight: 160,
         graphDpr: 1
       };
 
@@ -930,9 +936,9 @@
         dom.stackedU.style.width = `${pctUVal.toFixed(1)}%`;
         dom.stackedLoss.style.width = `${pctLossVal.toFixed(1)}%`;
 
-        dom.stackedK.textContent = pctKVal >= 10 ? `K ${pctKVal.toFixed(0)}%` : '';
-        dom.stackedU.textContent = pctUVal >= 10 ? `U ${pctUVal.toFixed(0)}%` : '';
-        dom.stackedLoss.textContent = pctLossVal >= 10 ? `Q ${pctLossVal.toFixed(0)}%` : '';
+        dom.stackedK.textContent = pctKVal >= 14 ? `K ${pctKVal.toFixed(0)}%` : '';
+        dom.stackedU.textContent = pctUVal >= 14 ? `U ${pctUVal.toFixed(0)}%` : '';
+        dom.stackedLoss.textContent = pctLossVal >= 14 ? `Q ${pctLossVal.toFixed(0)}%` : '';
 
         dom.barK.style.width = `${pctKVal.toFixed(1)}%`;
         dom.barU.style.width = `${pctUVal.toFixed(1)}%`;
@@ -947,21 +953,20 @@
         const w = state.width;
         const height = state.height;
 
-        const maxTrackH = Math.max(1.0, state.maxTrackHeight || getCourseMaxHeight());
-        const padX = Math.max(24, Math.min(56, w * 0.07));
-        const padTop = Math.max(16, Math.min(34, height * 0.07));
-        const padBottom = Math.max(18, Math.min(32, height * 0.08));
+        const maxTrackH = state.maxTrackHeight || getCourseMaxHeight();
+        const padX = Math.max(28, w * 0.08);
+        const padTop = Math.max(32, height * 0.14);
+        const padBottom = Math.max(22, height * 0.11);
 
         const usableW = Math.max(50, w - padX * 2);
         const usableH = Math.max(50, height - padTop - padBottom);
 
         const scaleX = usableW / (2 * state.xMax);
-        const scaleY = usableH / maxTrackH;
+        const scaleY = usableH / Math.max(0.5, maxTrackH);
         const scale = Math.min(scaleX, scaleY);
 
-        const trackPixelH = maxTrackH * scale;
         const centerX = w * 0.5;
-        const bottomY = Math.min(height - padBottom, padTop + trackPixelH);
+        const bottomY = height - padBottom;
 
         const px = centerX + x * scale;
         const py = bottomY - h * scale;
@@ -1287,10 +1292,10 @@
           dom.frictionModeBtn.textContent = isOn ? 'ON' : 'OFF';
           if (isOn) {
             dom.frictionModeBtn.className =
-              'px-1.5 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer bg-amber-500 text-white border-amber-600 shadow-xs hover:bg-amber-600';
+              'px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer bg-amber-500 text-white border-amber-600 shadow-xs hover:bg-amber-600';
           } else {
             dom.frictionModeBtn.className =
-              'px-1.5 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200';
+              'px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200';
           }
         }
         if (dom.frictionSlider) {
@@ -1306,10 +1311,10 @@
         if (dom.frictionDisplay) {
           if (isOn) {
             dom.frictionDisplay.textContent = state.frictionCoeff.toFixed(2);
-            dom.frictionDisplay.className = 'font-mono text-[10px] font-bold text-amber-700';
+            dom.frictionDisplay.className = 'font-mono text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full min-w-[2.6rem] text-center';
           } else {
             dom.frictionDisplay.textContent = '0.00';
-            dom.frictionDisplay.className = 'font-mono text-[10px] font-bold text-slate-400';
+            dom.frictionDisplay.className = 'font-mono text-[11px] font-bold text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded-full min-w-[2.6rem] text-center';
           }
         }
       }
