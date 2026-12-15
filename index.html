@@ -322,7 +322,7 @@
     <!-- 右カラム（5/12）: エネルギー数値・バー分布 + 時間推移グラフ -->
     <aside class="md:col-span-5 flex flex-col gap-2 min-h-0">
       <!-- エネルギー分布カード -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2 shrink-0">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col justify-between gap-2.5 shrink-0">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">エネルギー分布</h2>
@@ -373,24 +373,24 @@
 
         <!-- 積み上げバー (K + U + Q) -->
         <div>
-          <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-slate-600 mb-1">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700 mb-1">
             <span>積み上げ内訳 (K + U + Q)</span>
             <span id="valE0Label" class="font-mono text-slate-700">E₀ = 0.00 J</span>
           </div>
-          <div class="w-full h-4 sm:h-5 bg-slate-100 rounded-lg overflow-hidden border border-slate-200 flex p-0.5 gap-0.5">
+          <div class="w-full h-7 sm:h-8 bg-slate-100 rounded-lg overflow-hidden border border-slate-200 flex p-0.5 gap-0.5">
             <div
               id="stackedK"
-              class="h-full bg-rose-500 rounded-l transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap"
+              class="h-full bg-rose-500 rounded-l transition-[width] duration-75 flex items-center justify-center text-[11px] font-bold text-white overflow-hidden whitespace-nowrap"
               style="width: 0%;"
             ></div>
             <div
               id="stackedU"
-              class="h-full bg-sky-500 transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap"
+              class="h-full bg-sky-500 transition-[width] duration-75 flex items-center justify-center text-[11px] font-bold text-white overflow-hidden whitespace-nowrap"
               style="width: 100%;"
             ></div>
             <div
               id="stackedLoss"
-              class="h-full bg-amber-400 rounded-r transition-[width] duration-75 flex items-center justify-center text-[10px] font-bold text-amber-950 overflow-hidden whitespace-nowrap"
+              class="h-full bg-amber-400 rounded-r transition-[width] duration-75 flex items-center justify-center text-[11px] font-bold text-amber-950 overflow-hidden whitespace-nowrap"
               style="width: 0%;"
             ></div>
           </div>
@@ -430,8 +430,8 @@
         </div>
       </div>
 
-      <!-- エネルギー時間推移グラフカード -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col flex-1 min-h-[120px] sm:min-h-[140px]">
+      <!-- エネルギー時間推移グラフカード（縦長になりすぎないよう高さ上限を設定） -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col flex-1 min-h-[110px] max-h-[175px] lg:max-h-[195px]">
         <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
           <h2 class="text-xs sm:text-sm font-bold text-slate-800">エネルギー時間推移</h2>
           <div class="flex items-center gap-2 text-[10px] font-medium text-slate-600 shrink-0">
@@ -450,7 +450,7 @@
           </div>
         </div>
 
-        <div id="graphContainer" class="relative flex-1 min-h-[90px] w-full bg-slate-50/70 rounded-lg border border-slate-100 overflow-hidden">
+        <div id="graphContainer" class="relative flex-1 min-h-[80px] w-full bg-slate-50/70 rounded-lg border border-slate-100 overflow-hidden">
           <canvas id="historyCanvas" class="sim-canvas"></canvas>
         </div>
       </div>
@@ -496,7 +496,7 @@
         dpr: 1,
 
         graphWidth: 480,
-        graphHeight: 160,
+        graphHeight: 140,
         graphDpr: 1
       };
 
@@ -930,9 +930,9 @@
         dom.stackedU.style.width = `${pctUVal.toFixed(1)}%`;
         dom.stackedLoss.style.width = `${pctLossVal.toFixed(1)}%`;
 
-        dom.stackedK.textContent = pctKVal >= 14 ? `K ${pctKVal.toFixed(0)}%` : '';
-        dom.stackedU.textContent = pctUVal >= 14 ? `U ${pctUVal.toFixed(0)}%` : '';
-        dom.stackedLoss.textContent = pctLossVal >= 14 ? `Q ${pctLossVal.toFixed(0)}%` : '';
+        dom.stackedK.textContent = pctKVal >= 10 ? `K ${pctKVal.toFixed(0)}%` : '';
+        dom.stackedU.textContent = pctUVal >= 10 ? `U ${pctUVal.toFixed(0)}%` : '';
+        dom.stackedLoss.textContent = pctLossVal >= 10 ? `Q ${pctLossVal.toFixed(0)}%` : '';
 
         dom.barK.style.width = `${pctKVal.toFixed(1)}%`;
         dom.barU.style.width = `${pctUVal.toFixed(1)}%`;
@@ -947,20 +947,21 @@
         const w = state.width;
         const height = state.height;
 
-        const maxTrackH = state.maxTrackHeight || getCourseMaxHeight();
-        const padX = Math.max(28, w * 0.08);
-        const padTop = Math.max(32, height * 0.14);
-        const padBottom = Math.max(22, height * 0.11);
+        const maxTrackH = Math.max(1.0, state.maxTrackHeight || getCourseMaxHeight());
+        const padX = Math.max(24, Math.min(56, w * 0.07));
+        const padTop = Math.max(16, Math.min(34, height * 0.07));
+        const padBottom = Math.max(18, Math.min(32, height * 0.08));
 
         const usableW = Math.max(50, w - padX * 2);
         const usableH = Math.max(50, height - padTop - padBottom);
 
         const scaleX = usableW / (2 * state.xMax);
-        const scaleY = usableH / Math.max(0.5, maxTrackH);
+        const scaleY = usableH / maxTrackH;
         const scale = Math.min(scaleX, scaleY);
 
+        const trackPixelH = maxTrackH * scale;
         const centerX = w * 0.5;
-        const bottomY = height - padBottom;
+        const bottomY = Math.min(height - padBottom, padTop + trackPixelH);
 
         const px = centerX + x * scale;
         const py = bottomY - h * scale;
